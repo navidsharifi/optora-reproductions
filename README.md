@@ -51,7 +51,8 @@ and checked in CI. Each report shows its main results as figures, which
 
 Python 3.11 or newer is required. For a GPU, install PyTorch from the
 [PyTorch index](https://pytorch.org/get-started/locally/) before the
-package itself.
+package itself. The full run of `bai2023_wasserstein_robustness` also
+needs the `adversarial` extra, which installs the RobustBench model zoo.
 
 ```bash
 python -m venv .venv

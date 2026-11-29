@@ -47,6 +47,13 @@ vision = [
   "pyarrow>=15",
   "pillow>=10"
 ]
+# Pretrained adversarially robust models, first needed by
+# bai2023_wasserstein_robustness (RobustBench CIFAR-10 model zoo). Pinned to
+# a commit because the PyPI release 1.1.1 imports `autoattack` but declares
+# `pyautoattack`, which installs under another module name.
+adversarial = [
+  "robustbench @ git+https://github.com/RobustBench/robustbench.git@78fcc9e48a07a861268f295a777b975f25155964"
+]
 # Report figures, drawn by tools/figures.py from the recorded results and
 # rendered again by every paper's smoke test.
 plot = [
