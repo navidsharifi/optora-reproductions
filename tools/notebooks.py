@@ -45,11 +45,12 @@ _FIGURE = re.compile(r'(?<=["(])figures/(?=[\w-]+\.svg)')
 
 _SETUP = f"""\
 # Clone (or update) the repository and install it with its pinned optora
-# release. Colab already ships a CUDA build of PyTorch, which pip keeps.
+# release and the extras the full runs need. Colab already ships a CUDA
+# build of PyTorch, which pip keeps.
 ![ -d {CLONE_DIR} ] || git clone --depth 1 {REPOSITORY_URL}.git {CLONE_DIR}
 !git -C {CLONE_DIR} pull --ff-only --quiet
 %cd {CLONE_DIR}
-!pip install --quiet -e ".[vision]"
+!pip install --quiet -e ".[vision,adversarial]"
 
 import optora
 import torch
