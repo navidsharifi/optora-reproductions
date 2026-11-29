@@ -80,7 +80,7 @@ is in `runs/ho2018_fast_bellman_updates/full_table.md`.
 
 Claim c1 reproduces. Over every size, budget and run, Optora's $q(\xi)$
 matches the HiGHS linear program to $6.7\cdot10^{-16}$ in the random domain
-and $1.9\cdot10^{-13}$ in the inventory domain. The inventory error grows
+and $1.8\cdot10^{-13}$ in the inventory domain. The inventory error grows
 with $S$ only because the values $z$ grow with $S$ (to a few hundred), so it
 stays within a few units in the last place.
 

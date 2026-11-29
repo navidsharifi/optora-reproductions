@@ -14,8 +14,9 @@ authors = [
   { name = "Optora contributors" }
 ]
 # The released Optora wheel, pinned exactly so every recorded result names
-# the library version it was measured with. Bump only together with a
-# re-run of every reproduction (plan step 5c).
+# the library version it was measured with. Records from older pins stay
+# valid and show their own version in the results table. Re-running every
+# reproduction on one version is plan step 5c.
 dependencies = [
   "optora==0.4.0",
   "torch>=2.2",
