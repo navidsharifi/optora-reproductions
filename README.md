@@ -18,6 +18,13 @@ library are reported on the Optora issue tracker.
 <!-- results-table:start -->
 | Paper | Claim | Metric | Paper value | Ours, mean (std) | Seeds | Tolerance | Within tolerance | Device | optora |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [bai2023_wasserstein_robustness](papers/bai2023_wasserstein_robustness/README.md) | c1 | mean over nine networks of A(W_inf) - A(W_2) at 4/255, points | 9.204 | 9.02 (0) | 1 | 1.5 | yes | NVIDIA GeForce RTX 3050 6GB Laptop GPU | 0.4.0 |
+| [bai2023_wasserstein_robustness](papers/bai2023_wasserstein_robustness/README.md) | c2 | mean over nine networks of A(W_2) at 8/255, percent | 42.77 | 43.38 (0) | 1 | 1 | yes | NVIDIA GeForce RTX 3050 6GB Laptop GPU | 0.4.0 |
+| [bai2023_wasserstein_robustness](papers/bai2023_wasserstein_robustness/README.md) | c3 | 1 if mean A_ReDLR < A_CE < A_DLR of W-PGD at (W_2, l_inf, 8/255) | 1 | 1 (0) | 1 | 0 | yes | NVIDIA GeForce RTX 3050 6GB Laptop GPU | 0.4.0 |
+| [bai2023_wasserstein_robustness](papers/bai2023_wasserstein_robustness/README.md) | c4 | fraction of the 18 network-budget cells with R^l <= R <= R^u | 1 | 1 (0) | 1 | 0 | yes | NVIDIA GeForce RTX 3050 6GB Laptop GPU | 0.4.0 |
+| [bai2023_wasserstein_robustness](papers/bai2023_wasserstein_robustness/README.md) | c5a | mean over nine networks of R^u - R | 0.02631 | 0.02652 (0) | 1 | 0.01 | yes | NVIDIA GeForce RTX 3050 6GB Laptop GPU | 0.4.0 |
+| [bai2023_wasserstein_robustness](papers/bai2023_wasserstein_robustness/README.md) | c5b | mean over nine networks of R - R^l | 0.04004 | 0.03991 (0) | 1 | 0.01 | yes | NVIDIA GeForce RTX 3050 6GB Laptop GPU | 0.4.0 |
+| [bai2023_wasserstein_robustness](papers/bai2023_wasserstein_robustness/README.md) | c6 | mean over nine networks of log10(PGD-50 time / bound time) | 1.699 | 1.55 (0) | 1 | 0.5 | yes | NVIDIA GeForce RTX 3050 6GB Laptop GPU | 0.4.0 |
 | [duchi2019_variance_regularization](papers/duchi2019_variance_regularization/README.md) | c1 | fraction of replications with robust risk below ERM risk | 1 | 1 (0) | 3 | 0 | yes | NVIDIA GeForce RTX 3050 6GB Laptop GPU | 0.2.0 |
 | [duchi2019_variance_regularization](papers/duchi2019_variance_regularization/README.md) | c2 | mean risk of the robust solution | 6.32e-18 | 0 (0) | 3 | 1e-08 | yes | NVIDIA GeForce RTX 3050 6GB Laptop GPU | 0.2.0 |
 | [duchi2019_variance_regularization](papers/duchi2019_variance_regularization/README.md) | c3 | mean robust risk divided by mean ERM risk | 0.182 | 0.005475 (0.001256) | 3 | 0.05 | no | NVIDIA GeForce RTX 3050 6GB Laptop GPU | 0.2.0 |

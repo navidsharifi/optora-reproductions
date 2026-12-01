@@ -1,6 +1,6 @@
 # Wasserstein distributional robustness of neural networks
 
-> Status. `in progress`
+> Status. `reproduced`
 
 ## Reference
 
@@ -152,6 +152,124 @@ any attack it checks that the clean accuracy of each network is within
 See the results table in the root `README.md`, generated from
 `results/bai2023_wasserstein_robustness.<claim_id>.json`.
 
+The figures under Findings are drawn by `python -m tools.figures` from
+those records and from the curve record
+`results/curves/bai2023_wasserstein_robustness.json`.
+
 ## Findings
 
-Not run yet.
+Full run on 2026-11-30 and 2026-12-01 on the RTX 3050, with the settings
+above and Optora 0.4.0 installed. The twelve networks took about 16
+hours. Every statistic of every network, with its 95% interval and the
+paper value, is in `runs/bai2023_wasserstein_robustness/full_table.md`.
+
+| Claim | Paper | This run (95% interval) | Within tolerance |
+| --- | --- | --- | --- |
+| c1 | 9.20 | 9.02 [8.68, 9.36] | yes |
+| c2 | 42.77 | 43.38 [42.53, 44.24] | yes |
+| c3 | 1 | 1 [1, 1] | yes |
+| c4 | 1 | 1 [1, 1] | yes |
+| c5a | 0.0263 | 0.0265 [0.0251, 0.0281] | yes |
+| c5b | 0.0400 | 0.0399 [0.0351, 0.0449] | yes |
+| c6 | 1.70 | 1.55 | yes |
+
+All seven records reproduce. Since the test images and the networks are
+the paper's own, most numbers can also be checked one at a time. Every
+clean accuracy agrees with Tables 3 and 4 to within one image. The
+pointwise accuracies under $(W_\infty, \ell_\infty)$ and
+$(W_\infty, \ell_2)$ differ from the paper by at most 0.67 points
+(Wong2020Fast at 4/255), and the bounds $R^u$ and $R^l$ of Tables 5 and 7
+by at most 0.0003. For each of these numbers the paper value lies inside
+our 95% interval.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="figures/accuracy_drop-dark.svg">
+  <img alt="Accuracy of the nine networks under the distributional attack against their accuracy under the pointwise attack, at 2/255 and 4/255, ours and the paper's. Every point lies below the diagonal and ours sit on the paper's." src="figures/accuracy_drop-light.svg">
+</picture>
+
+The figure follows the left panel of Figure 2 of the paper. Every network
+lies below the diagonal at both budgets, so the $W_2$ adversary always
+finds accuracy that the pointwise one cannot remove. At 4/255 the mean
+gap is 9.02 points against 9.20 (c1). If the pointwise reference is read
+as the lower of the CE and DLR accuracies instead of their per-image
+combination, the gap becomes 9.41, so the combination that the paper
+leaves unstated moves c1 by 0.39 points.
+
+The $W_2$ accuracies agree with Table 4 to 0.03 points on average at
+2/255 and to 0.18 at 4/255, but at 8/255 ours are 0.61 points higher on
+average (c2) and up to 1.12 points for Rade2021Helper_R18_extra, outside
+our interval for two networks. We found no algorithmic difference. The
+attack agrees step by step with a port of the authors' `Attacker`, and a
+repeated run changes at most one image. The gap growing with the radius
+is consistent with rounding, since the joint $W_2$ projection couples all
+10,000 images through one common factor in each of the 50 steps, but
+without the authors' hardware we cannot test this.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="figures/losses-dark.svg">
+  <img alt="Mean accuracy of the nine networks under W-PGD with the CE, DLR and ReDLR losses at 8/255, ours next to the means of Table 1. ReDLR is lowest and DLR highest in both." src="figures/losses-light.svg">
+</picture>
+
+ReDLR gives the strongest attack and DLR the weakest (c3), with mean
+accuracies of 43.38%, 60.19% and 80.20% for ReDLR, CE and DLR against
+45.46%, 61.32% and 79.00% over the 60 networks of Table 1. The gap
+between CE and ReDLR is 16.81 points against 15.86.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="figures/bounds-dark.svg">
+  <img alt="Upper and lower bounds against the ratio R for the nine networks under the pointwise threat model at 2/255 and 4/255, ours and the paper's. Upper bounds lie above the diagonal and lower bounds below it, ours on the paper's." src="figures/bounds-light.svg">
+</picture>
+
+The figure follows the top row of Figure 3 of the paper. The bounds
+bracket $R$ in all 18 cells of c4, with the smallest margin 0.0063 for
+Gowal2021Improving_R18_ddpm_100m at 2/255, and at 4/255 they lie 0.0265
+above and 0.0399 below $R$ on average (c5a, c5b). Our bounds also bracket
+$R$ in the 30 cells without a claim, the $\ell_2$ networks of Tables 5
+and 6 and the $W_2$ cells of Table 8. The smallest margin there is 0.0015,
+for Rade2021Helper_R18_ddpm under $(W_\infty, \ell_2)$ at 1/8.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="figures/w2_ratio-dark.svg">
+  <img alt="Mean ratio R under the W_2 threat models against the radius on a base-2 logarithmic axis, ours as a line and the paper's as markers. The paper's accuracy tables lie on our line, while its bound tables lie one radius step to the right of it." src="figures/w2_ratio-light.svg">
+</picture>
+
+Tables 6 and 8, which give the $W_2$ bounds at the two smallest radii,
+disagree with the rest of the paper. For all twelve networks their $R$
+and $R^u$ at the stated radius equal ours at half that radius, to within
+0.0004. In the figure this puts the paper's two left points one step to
+the right of our line, while the radii of Tables 3 and 4 agree with ours.
+This is what one would see if the attacks behind the two bound tables ran
+at half the stated radius. The paper's $R^l$ in the same tables matches
+ours at neither radius under the readings we tried ($\Upsilon$ from the
+ReDLR or the CE loss, with $q = 1$ or $q = 2$), and the code that computes
+the bounds is not in the authors' repository, so we leave it open. No
+claim depends on these tables.
+
+The bounds took 9.4 to 9.6 s for the ResNet-18 and PreActResNet-18
+networks and 15.0 s for the four DM-PreActResNet-18 networks, and a PGD-50
+attack took 327 to 547 s, a speedup between 34.8 and 36.5 (c6, $10^{1.55}$
+on average). As stated before the run, our PGD-50 records each iterate in
+the pass that differentiates it and is about a quarter cheaper than the
+authors' loop. With a separate evaluation pass the ratio would rise by
+about $\log_{10}(4/3) = 0.12$ to 1.68, against the paper's "ca. 50 times".
+
+The two attacks of Wong2020Fast that ran twice changed by at most one
+image (0.01 points), so the nondeterministic cuDNN kernels move no claim.
+A W-PGD step took 6.6 s and 10.9 s for the two network classes, below
+the 8 s and 13 s of the pilot, and the run took about 16 hours against
+the 18 estimated.
+
+Optora. The experiment uses no Optora component, because Optora 0.4.0 has
+no constrained Wasserstein adversary over a continuous input space. The
+prototype `prototypes.continuous_wasserstein` ran unchanged in all 128
+W-PGD attacks and 48 bound computations. The paper needs three batched
+operations that keep every value on the device, the steepest ascent
+direction of Eq. (11) for $p, r \in \{2, \infty\}$, the projection onto
+the ball (per example for $p = \infty$, joint for $p = 2$) and the
+first-order sensitivity $\Upsilon$. The authors' map for
+$(W_2, \ell_\infty)$ reaches the boundary of the ball but is not the
+Euclidean projection onto it, and the prototype keeps it so as to match
+the paper. A library version should also offer the exact projection.
+Together with the penalized `transport_map` that Optora gained from the
+Sinha et al. reproduction (#122), this is the input to a follow-up Optora
+issue for the constrained form.

@@ -13,6 +13,7 @@ from typing import Any
 
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
+from matplotlib.ticker import MaxNLocator
 
 from optora_reproductions.figures import FigureSpec, Theme
 from optora_reproductions.results import ClaimResult
@@ -156,6 +157,7 @@ def _draw_bounds(
             )
             values += x + y + paper_x + paper_y
         _diagonal(axes, theme, min(values) - 0.01, max(values) + 0.01)
+        axes.xaxis.set_major_locator(MaxNLocator(5))
         axes.set_title(f"$(W_\\infty, \\ell_\\infty)$, CE, $\\delta$ = {label}")
         axes.set_xlabel("$R = A_\\delta / A$")
     panels[0].set_ylabel("bound")
@@ -198,8 +200,97 @@ def _draw_losses(
     )
     axes.set_xticks(list(positions), list(losses.values()))
     axes.set_title(r"W-PGD loss at $(W_2, \ell_\infty)$, $\delta$ = 8/255")
+    axes.set_ylim(0.0, 100.0)
     axes.set_ylabel("mean accuracy (%)")
-    axes.legend(loc="upper left")
+    axes.legend(loc="upper right")
+    return figure
+
+
+RADII = {
+    "linf": (r"\ell_\infty", ("1/510", "1/255", "2/255", "4/255", "8/255")),
+    "l2": (r"\ell_2", ("1/32", "1/16", "1/8", "1/4", "1/2")),
+}
+"""Ground norm and the labels of the five integer budgets 1, 2, 4, 8, 16."""
+
+
+def _w2_ratios(
+    curves: Mapping[str, Any], family: str, field: str
+) -> dict[int, float | None]:
+    """Return the mean of $R = A_\\delta / A$ over the networks, per budget.
+
+    At the budgets 1 and 2 the ratio is the one recorded with the bounds,
+    Tables 6 and 8 for the paper. At 4, 8 and 16 it is the accuracy over the
+    clean accuracy, Tables 3 and 4 for the paper. A budget without a value
+    for every network gives `None`.
+    """
+    ground = family
+    networks = [
+        network["statistics"]
+        for network in curves["networks"].values()
+        if network["family"] == family
+    ]
+    means: dict[int, float | None] = {}
+    for dt in (1, 2, 4, 8, 16):
+        values = []
+        for stats in networks:
+            if dt <= 2:
+                values.append(stats[f"w2_{ground}_redlr_{dt}/ratio"][field])
+            else:
+                attacked = stats[f"w2_{ground}_redlr_{dt}"][field]
+                clean = stats["clean"][field]
+                values.append(
+                    None if attacked is None or clean is None else attacked / clean
+                )
+        known = [v for v in values if v is not None]
+        means[dt] = sum(known) / len(known) if len(known) == len(values) else None
+    return means
+
+
+def _draw_w2_ratio(
+    theme: Theme, curves: Mapping[str, Any], results: Mapping[str, ClaimResult]
+) -> Figure:
+    """Draw the mean ratio $R$ under $(W_2, \\ell_r)$ against the radius.
+
+    The radius axis is logarithmic in base 2, so halving the radius moves a
+    point one tick to the left. The paper's two smallest radii come from
+    Tables 6 and 8 and the three largest from Tables 3 and 4.
+    """
+    figure = Figure(figsize=(8.6, 3.8), layout="constrained")
+    panels = figure.subplots(1, 2)
+    for axes, (family, (ground, labels)) in zip(panels, RADII.items(), strict=True):
+        ours = _w2_ratios(curves, family, "ours")
+        paper = _w2_ratios(curves, family, "paper")
+        budgets = list(ours)
+        axes.plot(
+            budgets,
+            list(ours.values()),
+            "o-",
+            color=theme.series[0],
+            markersize=6,
+            label="ours",
+        )
+        for subset, marker, name in (
+            ((4, 8, 16), "s", "paper, accuracy tables"),
+            ((1, 2), "D", "paper, bound tables"),
+        ):
+            points = [(dt, paper[dt]) for dt in subset if paper[dt] is not None]
+            if points:
+                axes.plot(
+                    [dt for dt, _ in points],
+                    [value for _, value in points],
+                    marker,
+                    markerfacecolor="none",
+                    markeredgecolor=theme.muted,
+                    markersize=8,
+                    label=name,
+                )
+        axes.set_xscale("log", base=2)
+        axes.set_xticks(budgets, labels)
+        axes.minorticks_off()
+        axes.set_title(f"$(W_2, {ground})$, W-PGD-ReDLR")
+        axes.set_xlabel(r"radius $\delta$")
+    panels[0].set_ylabel(r"mean $R = A_\delta / A$")
+    panels[0].legend(loc="lower left", fontsize=8.5)
     return figure
 
 
@@ -207,4 +298,5 @@ FIGURES = (
     FigureSpec("accuracy_drop", _draw_accuracy_drop),
     FigureSpec("bounds", _draw_bounds),
     FigureSpec("losses", _draw_losses),
+    FigureSpec("w2_ratio", _draw_w2_ratio),
 )

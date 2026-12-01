@@ -1,0 +1,24 @@
+{
+  "paper_id": "bai2023_wasserstein_robustness",
+  "claim": {
+    "claim_id": "c2",
+    "location": "Table 4, (W_2, l_inf) at 8/255, W-PGD-ReDLR",
+    "metric": "mean over nine networks of A(W_2) at 8/255, percent",
+    "paper_value": 42.77222222222222,
+    "tolerance": 1.0
+  },
+  "seeds": [
+    42
+  ],
+  "values": [
+    43.379999999999995
+  ],
+  "environment": {
+    "python": "3.13.14",
+    "torch": "2.14.0+cu130",
+    "optora": "0.4.0",
+    "platform": "Windows-11",
+    "device": "NVIDIA GeForce RTX 3050 6GB Laptop GPU"
+  },
+  "date": "2026-12-01"
+}

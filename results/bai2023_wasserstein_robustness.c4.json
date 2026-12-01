@@ -1,0 +1,24 @@
+{
+  "paper_id": "bai2023_wasserstein_robustness",
+  "claim": {
+    "claim_id": "c4",
+    "location": "Table 7, (W_inf, l_inf), CE bounds at 2/255 and 4/255",
+    "metric": "fraction of the 18 network-budget cells with R^l <= R <= R^u",
+    "paper_value": 1.0,
+    "tolerance": 0.0
+  },
+  "seeds": [
+    42
+  ],
+  "values": [
+    1.0
+  ],
+  "environment": {
+    "python": "3.13.14",
+    "torch": "2.14.0+cu130",
+    "optora": "0.4.0",
+    "platform": "Windows-11",
+    "device": "NVIDIA GeForce RTX 3050 6GB Laptop GPU"
+  },
+  "date": "2026-12-01"
+}
