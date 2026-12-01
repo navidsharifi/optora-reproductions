@@ -239,5 +239,8 @@ $1/\sqrt t$, a penalty that can differ per example, detached outputs and
 no gradient left on the model, together with the transport cost that
 gives $\hat\rho_n$ and the certificate of Eq. (14). Optora's
 `GradientDescent` takes a fixed step and solves one problem at a time, so
-the prototype uses it only as an oracle in its tests. This is the input
-to the Optora issue of plan step 3e and to P13 in step 3g.
+the prototype uses it only as an oracle in its tests. This interface was
+proposed to Optora in
+[optora#122](https://github.com/navidsharifi/optora/issues/122) and merged
+as `optora.dro.transport_map` and `optora.dro.squared_distance`. It ships
+with Optora 0.5.0, and this reproduction will switch to it then.
