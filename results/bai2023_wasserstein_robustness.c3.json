@@ -1,0 +1,24 @@
+{
+  "paper_id": "bai2023_wasserstein_robustness",
+  "claim": {
+    "claim_id": "c3",
+    "location": "Table 1 and Section 6 (drop 'only realized using the ReDLR loss')",
+    "metric": "1 if mean A_ReDLR < A_CE < A_DLR of W-PGD at (W_2, l_inf, 8/255)",
+    "paper_value": 1.0,
+    "tolerance": 0.0
+  },
+  "seeds": [
+    42
+  ],
+  "values": [
+    1.0
+  ],
+  "environment": {
+    "python": "3.13.14",
+    "torch": "2.14.0+cu130",
+    "optora": "0.4.0",
+    "platform": "Windows-11",
+    "device": "NVIDIA GeForce RTX 3050 6GB Laptop GPU"
+  },
+  "date": "2026-12-01"
+}

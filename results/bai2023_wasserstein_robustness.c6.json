@@ -1,0 +1,24 @@
+{
+  "paper_id": "bai2023_wasserstein_robustness",
+  "claim": {
+    "claim_id": "c6",
+    "location": "Section 6 ('Bounds R^l, R^u compute ca. 50 times faster')",
+    "metric": "mean over nine networks of log10(PGD-50 time / bound time)",
+    "paper_value": 1.6989700043360187,
+    "tolerance": 0.5
+  },
+  "seeds": [
+    42
+  ],
+  "values": [
+    1.5504195180065476
+  ],
+  "environment": {
+    "python": "3.13.14",
+    "torch": "2.14.0+cu130",
+    "optora": "0.4.0",
+    "platform": "Windows-11",
+    "device": "NVIDIA GeForce RTX 3050 6GB Laptop GPU"
+  },
+  "date": "2026-12-01"
+}

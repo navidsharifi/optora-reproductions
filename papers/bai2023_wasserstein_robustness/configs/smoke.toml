@@ -1,0 +1,12 @@
+# Smoke run on random images and small random networks, CPU.
+data = "random"
+linf_networks = ["first", "second"]
+l2_networks = ["third"]
+num_examples = 48
+steps = 3
+batch_size = 16
+timing_repeats = 2
+repeat_network = "first"
+bootstrap_resamples = 40
+clean_gate = false
+device = "cpu"

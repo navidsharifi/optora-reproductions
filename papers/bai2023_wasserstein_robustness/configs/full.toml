@@ -1,0 +1,27 @@
+# Full run on the CIFAR-10 test set with the RobustBench networks of the
+# ResNet-18 class in Appendix H, on the GPU. Needs the `adversarial` extra.
+data = "cifar10"
+linf_networks = [
+  "Addepalli2021Towards_RN18",
+  "Addepalli2022Efficient_RN18",
+  "Andriushchenko2020Understanding",
+  "Gowal2021Improving_R18_ddpm_100m",
+  "Rade2021Helper_R18_ddpm",
+  "Rade2021Helper_R18_extra",
+  "Rebuffi2021Fixing_R18_ddpm",
+  "Sehwag2021Proxy_R18",
+  "Wong2020Fast",
+]
+l2_networks = [
+  "Rade2021Helper_R18_ddpm",
+  "Rebuffi2021Fixing_R18_cutmix_ddpm",
+  "Sehwag2021Proxy_R18",
+]
+num_examples = 10000
+steps = 50
+batch_size = 250
+timing_repeats = 5
+repeat_network = "Wong2020Fast"
+bootstrap_resamples = 2000
+clean_gate = true
+device = "cuda"
