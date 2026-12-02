@@ -64,7 +64,7 @@ the tolerance of c6 is half an order of magnitude.
 
 | Item | Value |
 | --- | --- |
-| Optora components | None in the experiment. The inner maximization is the continuous adversary that Optora 0.4.0 does not have, written as `prototypes.continuous_wasserstein.transport_map` for a later Optora issue. Its tests use `optora.solvers.GradientDescent` as an oracle for the exact maximizer |
+| Optora components | `optora.dro.transport_map` for the inner maximization and `optora.dro.squared_distance` for the transport cost, both added in Optora 0.5.0 ([optora#122](https://github.com/navidsharifi/optora/issues/122)). The full run below used the prototype they came from, `prototypes.continuous_wasserstein.transport_map`, with Optora 0.4.0 |
 | MNIST | The `mnist.npz` that the authors' `keras.datasets.mnist.load_data` reads, checked against the SHA-256 digest Keras pins for it. 60,000 training and 10,000 test images with pixels in $[0, 1]$, for which $C_2 = \mathbb E\lVert X \rVert_2 = 9.21$ and $C_\infty = 1.00$ as in footnote 3 |
 | Synthetic data | $X \sim \mathcal N(0, I_2)$ with norms in $(\sqrt 2 / 1.3, 1.3\sqrt 2)$ rejected and the label $\mathrm{sign}(\lVert X \rVert_2 - \sqrt 2)$ (Section 4.1), 10,000 training and 10,000 test points |
 | MNIST model | The authors' `cnn_model(activation="elu")`, convolutions with 64, 128 and 128 filters of size 8, 6 and 5, ELU, a linear output, 710,218 parameters, Glorot-uniform initialization as in Keras |
@@ -242,5 +242,9 @@ gives $\hat\rho_n$ and the certificate of Eq. (14). Optora's
 the prototype uses it only as an oracle in its tests. This interface was
 proposed to Optora in
 [optora#122](https://github.com/navidsharifi/optora/issues/122) and merged
-as `optora.dro.transport_map` and `optora.dro.squared_distance`. It ships
-with Optora 0.5.0, and this reproduction will switch to it then.
+as `optora.dro.transport_map` and `optora.dro.squared_distance`, which
+ship with Optora 0.5.0. Optora tests them against a transcription of the
+authors' `wrm` loop and against `GradientDescent`, and the code here now
+imports them, with its tests unchanged apart from the import. The recorded
+results still come from the prototype, and the rerun with the released
+version is part of the close-out of the project.

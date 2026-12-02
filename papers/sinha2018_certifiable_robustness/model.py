@@ -17,9 +17,8 @@ import time
 from collections.abc import Callable
 
 import torch
+from optora.dro import transport_map
 from torch import nn
-
-from prototypes.continuous_wasserstein import transport_map
 
 from .attacks import fgm, ifgm, pgm
 from .data import NUM_CLASSES, Split
@@ -133,7 +132,8 @@ def adversary(method: str, model: nn.Module, radius: float) -> Adversary:
             return cross_entropy(model(points), targets)
 
         if method == WRM:
-            return transport_map(loss, inputs, PENALTY, WRM_STEPS)
+            moved: torch.Tensor = transport_map(loss, inputs, PENALTY, WRM_STEPS)
+            return moved
         if method == FGM:
             return fgm(loss, inputs, radius, 2.0)
         if method == IFGM:

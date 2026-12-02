@@ -71,7 +71,7 @@ networks and the size of the gaps need not carry over to our nine.
 
 | Item | Value |
 | --- | --- |
-| Optora components | None in the experiment. The attack needs a constrained Wasserstein ball over a continuous input space, which Optora 0.4.0 does not have. It is written as `prototypes.continuous_wasserstein` (`steepest_ascent`, `project_ball`, `first_order_sensitivity`) next to the penalized `transport_map` that the Sinha et al. reproduction needed, for one later Optora issue. The tests check it against a verbatim port of the authors' `adv_dir` and `proj` |
+| Optora components | `optora.dro.steepest_ascent` for the direction of Eq. (11), `optora.dro.project_ball` for the projection under $(W_\infty, \ell_\infty)$ and $(W_2, \ell_2)$, and `transport_cost` and `wasserstein_distance` for the costs, all added in Optora 0.5.0 ([optora#130](https://github.com/navidsharifi/optora/issues/130)). Under $(W_\infty, \ell_2)$ and $(W_2, \ell_\infty)$ the attack keeps the authors' own `proj`. The full run below used the prototype these functions came from, `prototypes.continuous_wasserstein`, with Optora 0.4.0. The tests check the attack against a port of the authors' `adv_dir` and `proj` |
 | Data | The CIFAR-10 test set, 10,000 images, read through `torchvision.datasets.CIFAR10` (MD5 checked) and scaled to $[0, 1]$ as the authors' `ToTensor` does, without normalization |
 | Networks | For $\ell_\infty$ (Tables 4, 7, 8) Addepalli2021Towards_RN18, Addepalli2022Efficient_RN18, Andriushchenko2020Understanding, Gowal2021Improving_R18_ddpm_100m, Rade2021Helper_R18_ddpm, Rade2021Helper_R18_extra, Rebuffi2021Fixing_R18_ddpm, Sehwag2021Proxy_R18, Wong2020Fast. For $\ell_2$ (Tables 3, 5, 6, reported without a claim) Rade2021Helper_R18_ddpm, Rebuffi2021Fixing_R18_cutmix_ddpm, Sehwag2021Proxy_R18. All from the RobustBench model zoo at commit 78fcc9e, 11.2 to 12.6 M parameters, in eval mode |
 | Budgets | $\delta = \mathrm{dt}/510$ for $\ell_\infty$ and $\mathrm{dt}/32$ for $\ell_2$, as in the authors' `main.py` |
@@ -259,17 +259,28 @@ A W-PGD step took 6.6 s and 10.9 s for the two network classes, below
 the 8 s and 13 s of the pilot, and the run took about 16 hours against
 the 18 estimated.
 
-Optora. The experiment uses no Optora component, because Optora 0.4.0 has
+Optora. The full run used no Optora component, because Optora 0.4.0 has
 no constrained Wasserstein adversary over a continuous input space. The
 prototype `prototypes.continuous_wasserstein` ran unchanged in all 128
 W-PGD attacks and 48 bound computations. The paper needs three batched
 operations that keep every value on the device, the steepest ascent
 direction of Eq. (11) for $p, r \in \{2, \infty\}$, the projection onto
 the ball (per example for $p = \infty$, joint for $p = 2$) and the
-first-order sensitivity $\Upsilon$. The authors' map for
-$(W_2, \ell_\infty)$ reaches the boundary of the ball but is not the
-Euclidean projection onto it, and the prototype keeps it so as to match
-the paper. A library version should also offer the exact projection.
-Together with the penalized `transport_map` that Optora gained from the
-Sinha et al. reproduction (#122), this is the input to a follow-up Optora
-issue for the constrained form.
+first-order sensitivity $\Upsilon$. They were proposed in
+[optora#130](https://github.com/navidsharifi/optora/issues/130) and
+added to Optora 0.5.0, which computes the exact Euclidean projection for
+every threat model. The authors' map for $(W_2, \ell_\infty)$ reaches the
+boundary of the ball but is not that projection, so the attack keeps it,
+as it keeps their map for $(W_\infty, \ell_2)$, and takes everything else
+from Optora.
+
+One more difference is numerical. The authors' `adv_dir` adds $10^{-8}$
+to every gradient norm before it divides, while `steepest_ascent` divides
+by the exact norm, as Eq. (11) does. The two directions differ only for
+images whose gradient norm is close to $10^{-8}$. We ran the four
+pointwise $\ell_2$ attacks on Sehwag2021Proxy_R18 with both directions
+back to back. The accuracy at the best step moved by at most two of the
+10,000 images, which is as much as the same code moves between two runs
+on this GPU, since the run does not fix the cuDNN algorithms. Every claim
+rests on accuracies and bounds, so the recorded results stand. The rerun
+with the released version is part of the close-out of the project.

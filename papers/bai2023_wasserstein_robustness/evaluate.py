@@ -30,7 +30,7 @@ from dataclasses import dataclass
 
 import torch
 
-from prototypes.continuous_wasserstein import conjugate
+from .attacks import conjugate
 
 Statistic = Callable[[torch.Tensor], torch.Tensor]
 """Map from image weights of shape `(B, n)` to one value per row, `(B,)`."""

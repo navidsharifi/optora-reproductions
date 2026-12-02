@@ -2,9 +2,8 @@ from __future__ import annotations
 
 import pytest
 import torch
+from optora.dro import transport_map
 from torch import nn
-
-from prototypes.continuous_wasserstein import transport_map
 
 from ..data import random_images, two_dimensional
 from ..model import (

@@ -2,9 +2,8 @@ from __future__ import annotations
 
 import pytest
 import torch
+from optora.dro import squared_distance, transport_map
 from torch import nn
-
-from prototypes.continuous_wasserstein import squared_distance, transport_map
 
 from ..evaluate import WorstCase, accuracy, loss_at, pgm_error, worst_case_curve
 from ..model import cross_entropy, one_hot

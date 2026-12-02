@@ -17,11 +17,17 @@ There is no random start. The accuracy of an attack is the smallest
 accuracy over $x^1, \dots, x^T$, and the attack keeps the first iterate
 that reaches it, as the authors' `attack` does.
 
-$\Pi_\delta$ is `prototypes.continuous_wasserstein.project_ball`, except
-for $(W_\infty, \ell_2)$, where the authors' `proj` rescales every move onto
-the sphere $\lVert d_i \rVert_2 = \delta$, also when the move is shorter.
-`authors_projection` keeps that, so the $\ell_2$ results compare with the
-paper's own operator.
+The direction $u$ is `optora.dro.steepest_ascent`. $\Pi_\delta$ is
+`optora.dro.project_ball` for $(W_\infty, \ell_\infty)$ and
+$(W_2, \ell_2)$, where it is the same map as the authors' `proj`. For the
+other two threat models `authors_projection` keeps the authors' operator,
+so the results compare with the paper's own attack. For
+$(W_\infty, \ell_2)$ their `proj` rescales every move onto the sphere
+$\lVert d_i \rVert_2 = \delta$, also when the move is shorter. For
+$(W_2, \ell_\infty)$ it clips every move to $\kappa \lVert d_i \rVert_\infty$
+with one factor $\kappa = \min\{1, \delta / C\}$, where $C$ is the cost of
+the coupling. That map reaches the boundary of the ball but is not the
+Euclidean projection that `project_ball` computes.
 
 The authors evaluate each iterate in a pass of its own after the step. Here
 the forward pass that differentiates $x^t$ also records its predictions and
@@ -35,14 +41,13 @@ import math
 from dataclasses import dataclass
 
 import torch
-from torch import nn
-
-from prototypes.continuous_wasserstein import (
-    conjugate,
+from optora.dro import (
     project_ball,
     steepest_ascent,
     transport_cost,
+    wasserstein_distance,
 )
+from torch import nn
 
 from .losses import LOSSES, Loss
 from .paper_values import budget
@@ -53,6 +58,23 @@ STEP_RATIO = 1.875
 """Step size of W-PGD as a multiple of $\\delta / T$ (`RATIO` in the code)."""
 EPS = 1e-8
 """Guard of the norms, the constant `EPS` of the authors' `attacker.py`."""
+
+
+def conjugate(exponent: float) -> float:
+    r"""Return the conjugate exponent $e / (e - 1)$ of 2 or $\infty$.
+
+    Args:
+        exponent: 2 or `math.inf`.
+
+    Returns:
+        2 for 2, and 1 for `math.inf`.
+
+    Raises:
+        ValueError: If `exponent` is neither 2 nor `math.inf`.
+    """
+    if exponent not in (2.0, math.inf):
+        raise ValueError(f"exponent must be 2 or math.inf, got {exponent}")
+    return 1.0 if exponent == math.inf else 2.0
 
 
 @dataclass(frozen=True)
@@ -179,14 +201,27 @@ def authors_projection(
         threat: Threat model.
 
     Returns:
-        `project_ball` of the prototype, except for $(W_\infty, \ell_2)$,
-        where every move is rescaled to length $\delta$.
+        `optora.dro.project_ball`, except for $(W_\infty, \ell_2)$, where
+        every move is rescaled to length $\delta$, and for
+        $(W_2, \ell_\infty)$, where every move is clipped to
+        $\kappa \lVert d_i \rVert_\infty$.
     """
+    shape = (-1,) + (1,) * (points.ndim - 1)
+    moves = points - inputs
     if threat == POINTWISE_L2:
-        lengths = transport_cost(points, inputs, threat.ground)
-        shape = (-1,) + (1,) * (points.ndim - 1)
-        return inputs + (points - inputs) * (radius / (lengths + EPS)).reshape(shape)
-    return project_ball(points, inputs, radius, threat.order, threat.ground, eps=EPS)
+        lengths: torch.Tensor = transport_cost(points, inputs, threat.ground)
+        return inputs + moves * (radius / (lengths + EPS)).reshape(shape)
+    if threat == DISTRIBUTIONAL_LINF:
+        cost: torch.Tensor = wasserstein_distance(
+            points, inputs, threat.order, threat.ground
+        )
+        factor = torch.clamp(radius / (cost + EPS), max=1.0)
+        bound = factor * transport_cost(points, inputs, threat.ground).reshape(shape)
+        return inputs + torch.minimum(torch.maximum(moves, -bound), bound)
+    projected: torch.Tensor = project_ball(
+        points, inputs, radius, threat.order, threat.ground
+    )
+    return projected
 
 
 def _forward(
@@ -279,9 +314,7 @@ def w_pgd(
             correct[t - 1], losses[t - 1] = _forward(
                 network, loss_fn, points, labels, batch_size, gradient
             )
-        moved = points + step * steepest_ascent(
-            gradient, threat.order, threat.ground, EPS
-        )
+        moved = points + step * steepest_ascent(gradient, threat.order, threat.ground)
         points = authors_projection(moved, origin, attack.radius, threat).clamp(
             0.0, 1.0
         )

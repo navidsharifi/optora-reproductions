@@ -1,14 +1,7 @@
 # Prototypes
 
 Candidate Optora components that a reproduction needs and Optora does not
-ship yet. The first one is the continuous-adversary Wasserstein inner
-maximization in `continuous_wasserstein/`. Two reproductions use it, so
-its API is shaped by two independent consumers before it is proposed
-upstream. Sinha, Namkoong and Duchi (ICLR 2018) need the penalized form
-(`transport.py`), which Optora has since merged as
-`optora.dro.transport_map`. Bai, He, Jiang and Obłój (NeurIPS 2023) need
-the constrained ball (`ball.py`), with the first-order ascent direction,
-the projection and the first-order sensitivity of the worst-case loss.
+ship yet. There is none at the moment.
 
 A prototype lives here until a reproduction has shown which API it really
 needs. It is then proposed upstream as an Optora issue, implemented in
@@ -17,3 +10,13 @@ the reproduction imports the released version.
 
 Each prototype keeps its own tests in `tests/prototypes/` so the later
 Optora implementation can be checked against it.
+
+## Archived
+
+| Prototype | Used by | Upstream | Released in |
+| --- | --- | --- | --- |
+| `continuous_wasserstein` | Sinha, Namkoong and Duchi (2018), Bai, He, Jiang and Obłój (2023) | `optora.dro.transport_map` ([optora#122](https://github.com/navidsharifi/optora/issues/122)), `steepest_ascent`, `project_ball` and `first_order_sensitivity` ([optora#130](https://github.com/navidsharifi/optora/issues/130)) | 0.5.0 |
+
+The code of an archived prototype stays in the git history. The
+`continuous_wasserstein` version that the full runs of both papers used
+is the one on `main` before the switch to Optora 0.5.0.
