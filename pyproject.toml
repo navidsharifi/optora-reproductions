@@ -18,7 +18,7 @@ authors = [
 # valid and show their own version in the results table. Re-running every
 # reproduction on one version is plan step 5c.
 dependencies = [
-  "optora==0.4.0",
+  "optora==0.5.0",
   "torch>=2.2",
   # PyTorch wheels from the CUDA index do not pull NumPy, and torch warns
   # on import without it.

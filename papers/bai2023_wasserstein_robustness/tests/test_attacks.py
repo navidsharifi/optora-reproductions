@@ -4,9 +4,8 @@ import math
 
 import pytest
 import torch
+from optora.dro import project_ball, wasserstein_distance
 from torch import nn
-
-from prototypes.continuous_wasserstein import project_ball
 
 from ..attacks import (
     DISTRIBUTIONAL_L2,
@@ -24,6 +23,7 @@ from ..model import freeze
 
 THREATS = [POINTWISE_LINF, POINTWISE_L2, DISTRIBUTIONAL_LINF, DISTRIBUTIONAL_L2]
 EPS = 1e-8
+EXACT_GUARD = 1e-30
 
 
 def _network(seed: int = 0) -> nn.Module:
@@ -55,12 +55,26 @@ class _AuthorsAttacker:
     """`Attacker` of the authors' `attacker.py` (commit 1cf1c4c), on one device.
 
     The structure, the operators and the order of the updates are copied;
-    only the CPU round trips and the data loaders are dropped.
+    only the CPU round trips and the data loaders are dropped. The guard of
+    the norms in `adv_dir` is a parameter, `EPS` in the authors' code.
+    `optora.dro.steepest_ascent` computes the direction of Eq. (11) without
+    a guard, so the two differ for gradients with a norm near `EPS`, and the
+    attack is compared with a guard of `EXACT_GUARD`, which only keeps a
+    zero gradient at zero.
     """
 
-    def __init__(self, q: int, s: int, delta: float, ratio: float, itr: int) -> None:
+    def __init__(
+        self,
+        q: int,
+        s: int,
+        delta: float,
+        ratio: float,
+        itr: int,
+        guard: float = EPS,
+    ) -> None:
         self.q, self.s, self.delta, self.itr = q, s, delta, itr
         self.step_size = ratio * delta / itr
+        self.guard = guard
 
     def data_dist(self, first: torch.Tensor | int, second: torch.Tensor) -> float:
         r = float("inf") if self.s == 1 else 2
@@ -90,11 +104,11 @@ class _AuthorsAttacker:
         direction = (
             torch.sign(grad)
             * torch.abs(grad).pow(self.s - 1)
-            * (grad_norm + EPS).pow(self.q - self.s)
+            * (grad_norm + self.guard).pow(self.q - self.s)
         )
         if self.q == 1:
             return direction
-        return direction / (self.data_dist(0, direction) + EPS)
+        return direction / (self.data_dist(0, direction) + self.guard)
 
     def attack(
         self, network: nn.Module, x: torch.Tensor, y: torch.Tensor, loss: str
@@ -159,16 +173,43 @@ def test_pointwise_l2_projection_moves_every_point_onto_the_sphere() -> None:
     torch.testing.assert_close(lengths, torch.ones(2, dtype=torch.float64))
 
 
-@pytest.mark.parametrize(
-    "threat", [POINTWISE_LINF, DISTRIBUTIONAL_LINF, DISTRIBUTIONAL_L2]
-)
-def test_other_projections_are_the_prototype(threat: ThreatModel) -> None:
+@pytest.mark.parametrize("threat", THREATS)
+def test_projection_is_the_authors_proj(threat: ThreatModel) -> None:
+    inputs, _ = _data()
+    points = inputs + 0.3 * torch.randn_like(inputs)
+    q, s = _authors_q_s(threat)
+
+    torch.testing.assert_close(
+        authors_projection(points, inputs, 0.1, threat),
+        _AuthorsAttacker(q, s, 0.1, 1.0, 1).proj(points, inputs),
+    )
+
+
+@pytest.mark.parametrize("threat", [POINTWISE_LINF, DISTRIBUTIONAL_L2])
+def test_projection_is_optora_where_the_maps_agree(threat: ThreatModel) -> None:
     inputs, _ = _data()
     points = inputs + 0.3 * torch.randn_like(inputs)
 
     torch.testing.assert_close(
         authors_projection(points, inputs, 0.1, threat),
-        project_ball(points, inputs, 0.1, threat.order, threat.ground, eps=EPS),
+        project_ball(points, inputs, 0.1, threat.order, threat.ground),
+    )
+
+
+def test_distributional_linf_keeps_the_authors_map() -> None:
+    inputs, _ = _data()
+    points = inputs + 0.3 * torch.randn_like(inputs)
+    threat = DISTRIBUTIONAL_LINF
+
+    authors = authors_projection(points, inputs, 0.1, threat)
+    exact = project_ball(points, inputs, 0.1, threat.order, threat.ground)
+
+    assert not torch.allclose(authors, exact)
+    for projected in (authors, exact):
+        cost = wasserstein_distance(projected, inputs, threat.order, threat.ground)
+        assert float(cost) <= 0.1 * (1 + 1e-12)
+    assert float((exact - points).square().sum()) < float(
+        (authors - points).square().sum()
     )
 
 
@@ -184,9 +225,9 @@ def test_w_pgd_follows_the_authors_attack_step_by_step(
     q, s = _authors_q_s(threat)
 
     trajectory = w_pgd(network, inputs, labels, attack, steps=6, batch_size=7)
-    accuracies, losses = _AuthorsAttacker(q, s, attack.radius, 1.875, 6).attack(
-        network, inputs, labels, loss
-    )
+    accuracies, losses = _AuthorsAttacker(
+        q, s, attack.radius, 1.875, 6, EXACT_GUARD
+    ).attack(network, inputs, labels, loss)
 
     torch.testing.assert_close(
         trajectory.accuracy, torch.tensor(accuracies, dtype=torch.float64)

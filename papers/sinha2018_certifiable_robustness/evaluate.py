@@ -29,9 +29,8 @@ from dataclasses import dataclass
 
 import numpy as np
 import torch
+from optora.dro import squared_distance, transport_map
 from torch import nn
-
-from prototypes.continuous_wasserstein import squared_distance, transport_map
 
 from .attacks import pgm
 from .model import cross_entropy
