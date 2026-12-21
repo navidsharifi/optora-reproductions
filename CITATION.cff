@@ -1,0 +1,35 @@
+# Citation metadata for the Optora reproductions
+# (https://citation-file-format.github.io/). GitHub renders it as "Cite this
+# repository". The repository has no releases, so `version` and
+# `date-released` are absent. The library itself is cited by its Zenodo
+# concept DOI under `references`, which the README badge repeats.
+cff-version: 1.2.0
+message: "If you use these reproductions in your research, please cite them as below, together with Optora."
+type: software
+title: optora-reproductions
+abstract: "Reproductions of published distributionally robust optimization papers using Optora."
+authors:
+  - family-names: Sharifi
+    given-names: Navid
+    orcid: "https://orcid.org/0009-0006-1315-3403"
+  - name: Optora contributors
+repository-code: "https://github.com/navidsharifi/optora-reproductions"
+url: "https://navidsharifi.github.io/optora/examples/reproductions/"
+license: MIT
+keywords:
+  - distributionally robust optimization
+  - reproducibility
+  - PyTorch
+  - machine learning
+references:
+  - type: software
+    title: Optora
+    doi: 10.5281/zenodo.23850922
+    authors:
+      - family-names: Sharifi
+        given-names: Navid
+        orcid: "https://orcid.org/0009-0006-1315-3403"
+      - name: Optora contributors
+    repository-code: "https://github.com/navidsharifi/optora"
+    url: "https://navidsharifi.github.io/optora/"
+    license: MIT

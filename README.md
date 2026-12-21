@@ -89,6 +89,13 @@ pytest && ruff check . && ruff format --check . && mypy
 | `prototypes/` | Components Optora does not ship yet, kept here until upstreamed |
 | `tools/` | Generators of the results table, the report figures and the notebook, and the paper scaffolder |
 
+## Citation
+
+`CITATION.cff` holds the citation metadata of this repository, which
+GitHub shows as "Cite this repository". Work that uses the library itself
+should cite Optora by its DOI,
+[10.5281/zenodo.23850922](https://doi.org/10.5281/zenodo.23850922).
+
 ## License
 
 MIT, see `LICENSE`.
