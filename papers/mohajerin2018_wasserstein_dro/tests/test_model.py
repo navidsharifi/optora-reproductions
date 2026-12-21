@@ -19,6 +19,10 @@ from ..model import (
 
 F64 = torch.float64
 EQUAL = torch.full((NUM_ASSETS,), 1.0 / NUM_ASSETS, dtype=F64)
+# The SVD is backward stable, so its error is a small multiple of m * eps.
+# The multiple depends on the LAPACK kernels of the CPU, and a CI runner gave
+# a column sum of 3.2e-14 for m = 10.
+SVD_ATOL = 100 * NUM_ASSETS * torch.finfo(F64).eps
 
 
 def random_portfolios(count: int, seed: int) -> torch.Tensor:
@@ -97,10 +101,10 @@ def test_simplex_basis_is_orthonormal_and_sums_to_zero() -> None:
 
     assert basis.shape == (NUM_ASSETS, NUM_ASSETS - 1)
     assert torch.allclose(
-        basis.T @ basis, torch.eye(NUM_ASSETS - 1, dtype=F64), atol=1e-14
+        basis.T @ basis, torch.eye(NUM_ASSETS - 1, dtype=F64), atol=SVD_ATOL
     )
     assert torch.allclose(
-        basis.sum(dim=0), torch.zeros(NUM_ASSETS - 1, dtype=F64), atol=1e-14
+        basis.sum(dim=0), torch.zeros(NUM_ASSETS - 1, dtype=F64), atol=SVD_ATOL
     )
 
 
