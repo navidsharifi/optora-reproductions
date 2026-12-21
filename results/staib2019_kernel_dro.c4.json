@@ -1,0 +1,32 @@
+{
+  "paper_id": "staib2019_kernel_dro",
+  "claim": {
+    "claim_id": "c4",
+    "location": "Lemma 5.2 and Eq. (26), K = aI + b11^T",
+    "metric": "max error of the MMD worst case vs mean + eps sqrt(n Var / a)",
+    "paper_value": 0.0,
+    "tolerance": 1e-08
+  },
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "values": [
+    2.393428434581931e-12,
+    4.690740563955515e-13,
+    7.271650663099798e-12,
+    2.205301752937404e-12,
+    6.085498002147354e-12
+  ],
+  "environment": {
+    "python": "3.13.14",
+    "torch": "2.14.0+cu130",
+    "optora": "0.5.1",
+    "platform": "Windows-11",
+    "device": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel"
+  },
+  "date": "2026-12-21"
+}

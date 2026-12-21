@@ -1,6 +1,6 @@
 # Distributionally robust optimization and generalization in kernel methods
 
-> Status. `in progress`
+> Status. `partially reproduced`
 
 ## Reference
 
@@ -118,4 +118,103 @@ those records and from the curve record
 
 ## Findings
 
-Pending the full run.
+Full run on 2026-12-21 with Optora 0.5.1, float64, on the laptop CPU,
+which took 2 minutes 39 seconds. The complete table is in
+`runs/staib2019_kernel_dro/full_table.md`.
+
+| Claim | Paper | This run (mean, sample std) | Within tolerance |
+| --- | --- | --- | --- |
+| c1 | 0.0037 | -0.0026 (std 0.0024, 100 trials) | no |
+| c2 | 0.0159 | 0.0199 (std 0.033, 1000 trials) | yes |
+| c3 | 0 | 3.3e-5 (std 7.3e-5, 5 instances) | no |
+| c4 | 0 | 3.7e-12 (std 2.9e-12, 5 instances) | yes |
+
+### Regularizers (c1 and c2)
+
+| Regime | Regularizer | Best $\lambda$ | Mean RMSE | 95% half-width | Authors' notebook |
+| --- | --- | --- | --- | --- | --- |
+| easy | $\lVert f \rVert_\sigma^2$ | 0.316 | 0.02353 | 0.00137 | 0.02294 |
+| easy | $\lVert f^2 \rVert_{\sigma/\sqrt 2}^2$ (paper) | 0.178 | 0.02613 | 0.00140 | |
+| easy | $\lVert a \rVert_4^2$ (authors' code) | 17.8 | 0.01973 | 0.00124 | 0.01926 |
+| hard | $\lVert f \rVert_\sigma^2$ | 1.47 | 0.31287 | 0.00805 | 0.32344 |
+| hard | $\lVert f^2 \rVert_{\sigma/\sqrt 2}^2$ (paper) | 1 | 0.29292 | 0.00846 | |
+| hard | $\lVert a \rVert_4^2$ (authors' code) | 14.7 | 0.29650 | 0.00840 | 0.30753 |
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="figures/regularizers-dark.svg">
+  <img alt="Population RMSE against the regularization strength relative to the best one, for the RKHS norm, the paper's regularizer and the regularizer of the authors' code. In the easy regime the paper's regularizer lies above the norm and the code's lies below it. In the hard regime both lie below the norm." src="figures/regularizers-light.svg">
+</picture>
+
+Each curve is the mean over trials with its 95% band, and each strength is
+divided by the best one of its arm, as Figure 1 shifts its axes. The
+dotted lines are the best values of the authors' notebooks.
+
+Claim c2 reproduces. In the hard regime the paper's regularizer lowers the
+best mean RMSE by 0.0199, with a paired 95% interval of $\pm 0.0020$ over
+the 1000 trials, against 0.0159 in the notebook.
+
+Claim c1 does not reproduce. In the easy regime the paper's regularizer is
+worse than the RKHS norm by 0.0026, with a paired 95% interval of
+$\pm 0.0005$ over the 100 trials. The regularizer that the authors' code
+evaluates, $\lVert a \rVert_4^2$, is better than the norm by 0.0038, which
+matches the 0.0037 of the notebook. So the left panel of Figure 1
+reproduces with the function in the code and not with the regularizer that
+the paper derives. In the hard regime the two give similar gains, 0.0199
+and 0.0164.
+
+Three checks support this reading. Every best strength lies inside its
+grid. The Newton decrement of the last iteration is at most
+$6 \cdot 10^{-14}$ for the paper's regularizer, so the fits are converged.
+Refitting with the eigenvalue cutoff $10^{-10}$ instead of $10^{-8}$
+changes its best mean RMSE by $8 \cdot 10^{-6}$ in the easy regime and
+$3 \cdot 10^{-5}$ in the hard one, far below either gap. The run uses the
+sample sizes of the notebooks, so it does not test $n = 10^3$, the size
+that Section 6 states for the easy regime.
+
+### MMD worst case (c3 and c4)
+
+| Instance | $\kappa(K)$ | Lemma 5.1, float64 | $\kappa(K)\,\varepsilon_{64}$ | Lemma 5.1, float32 | Lemma 5.2, float64 |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 1.3e15 | 1.6e-4 | 2.9e-1 | 6.5e-2 | 2.4e-12 |
+| 1 | 2.4e12 | 9.2e-7 | 5.4e-4 | 7.7e-2 | 4.7e-13 |
+| 2 | 3.1e12 | 3.2e-8 | 7.0e-4 | 5.3e-2 | 7.3e-12 |
+| 3 | 2.9e10 | 2.9e-9 | 6.4e-6 | 2.1e-2 | 2.2e-12 |
+| 4 | 1.0e12 | 1.6e-7 | 2.3e-4 | 8.2e-2 | 6.1e-12 |
+
+Every error is the largest over the three radii, divided by the loss
+spread. The condition number is that of the Gaussian Gram matrix of the
+Lemma 5.1 instance.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="figures/identities-dark.svg">
+  <img alt="Error of Optora's MMD worst case against the closed forms, as a function of the condition number of the Gram matrix. The Lemma 5.2 errors are near 1e-12. The float64 errors of Lemma 5.1 grow with the condition number and stay below the condition number times the float64 epsilon, and four of the five are above the tolerance. The float32 errors are between 1e-2 and 1e-1." src="figures/identities-light.svg">
+</picture>
+
+Claim c4 reproduces. For $K = aI + b \mathbf 1 \mathbf 1^\top$ Optora's
+worst case equals the mean plus $\epsilon \sqrt{n \, \mathrm{Var} / a}$ to
+within $7.3 \cdot 10^{-12}$ of the loss spread, so the solver returns the
+variance expansion of Lemma 5.2 exactly while $q \ge 0$ is inactive.
+
+Claim c3 is outside its tolerance, and the reason is numerical. The
+identity of Lemma 5.1 is the same one that c4 confirms on a well
+conditioned matrix. On the paper's Gaussian kernel the Gram matrix of 10
+standard normal points has a condition number between $2.9 \cdot 10^{10}$
+and $1.3 \cdot 10^{15}$. The worst case depends on $K^{-1}$, so a rounding
+error in $K$ can move it by about $\kappa(K)\,\varepsilon_{64}$ relative
+to the loss spread. Every float64 error is at least two orders of
+magnitude below that level, and the reference value carries no such error
+because it is computed in exact rational arithmetic. The tolerance
+$10^{-8}$ came from the docstring of `MMDAmbiguitySet`, which gives the
+float64 accuracy as about `tol` times the loss spread and names the
+condition number only for float32. Only the instance with the smallest
+condition number meets it.
+
+In float32 the error is 2% to 8% of the loss spread. For these matrices
+$\kappa(K)\,\varepsilon_{32}$ exceeds 1, so the float32 accuracy that
+Optora documents gives no guarantee here, and its advice to pass float64
+inputs when $\kappa(K)$ is large applies.
+
+Optora. The solver did not fail on any instance. The run found one gap in
+the documentation, that the float64 accuracy of `MMDAmbiguitySet` also
+degrades with $\kappa(K)$, at about $\kappa(K)\,\varepsilon_{64}$ times
+the loss spread, and the docstring states this only for float32.
