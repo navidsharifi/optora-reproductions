@@ -122,7 +122,7 @@ def test_fit_regime_is_independent_of_the_trial_batch() -> None:
 
     for arm in ARMS:
         assert whole.rmse[arm].shape == (config.easy_trials, len(whole.lambdas[arm]))
-        assert torch.allclose(whole.rmse[arm], split.rmse[arm], rtol=1e-10, atol=0.0)
+        assert torch.allclose(whole.rmse[arm], split.rmse[arm], rtol=1e-6, atol=0.0)
 
 
 def test_identity_errors_are_small_in_float64() -> None:

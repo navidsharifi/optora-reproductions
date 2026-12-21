@@ -262,6 +262,16 @@ def lbfgs_fit(
 
 @pytest.mark.parametrize("name", sorted(REGULARIZERS))
 def test_newton_fit_reaches_the_minimizer(name: str) -> None:
+    r"""Compare Newton with L-BFGS-B by objective value and by fitted values.
+
+    The objective $F$ is $\lVert K a - y \rVert^2$ plus a convex penalty,
+    so $F(a) - F(a^\star) \ge \lVert K (a - a^\star) \rVert^2$ at the
+    minimizer $a^\star$. The fitted values of two points are therefore
+    within the sum of the square roots of their objective gaps. Here
+    $\kappa(K)$ is about $2 \times 10^8$, so L-BFGS-B stops at
+    coefficients that depend on the platform, and only this bound is
+    stable.
+    """
     x, y = training_sets(population(1, 300, F64), [0], 8, 0.3, 1.0)
     kernel = gaussian_kernel(x, x, 1.0)
     kernel_half = gaussian_kernel(x, x, SQRT2)
@@ -280,8 +290,12 @@ def test_newton_fit_reaches_the_minimizer(name: str) -> None:
             residual @ residual
             + strength * derivatives(a[0, index], kernel_half[0]).value
         )
-        assert value <= best * (1.0 + OBJECTIVE_RTOL)
-        assert torch.allclose(kernel[0] @ a[0, index], kernel[0] @ reference, atol=1e-6)
+        noise = OBJECTIVE_RTOL * best
+        assert value <= best + noise
+        distance = torch.linalg.vector_norm(kernel[0] @ (a[0, index] - reference))
+        assert float(distance) <= math.sqrt(max(best - value, 0.0) + noise) + math.sqrt(
+            noise
+        )
     assert float(decrement.amax()) < 1e-12
 
 

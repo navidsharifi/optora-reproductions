@@ -8,6 +8,10 @@ import torch
 from ..data import gaussian_kernel, population, target, training_sets
 
 F64 = torch.float64
+ROUNDING = 1e-15
+"""A few float64 epsilons. A vectorized `exp` may round one argument
+differently at different array positions, so values of order one that are
+equal in exact arithmetic are compared at this tolerance."""
 
 
 def test_gaussian_kernel_matches_its_formula() -> None:
@@ -18,7 +22,7 @@ def test_gaussian_kernel_matches_its_formula() -> None:
 
     expected = torch.exp(-((left[:, None] - right[None, :]) ** 2) / 8.0)
     assert kernel.shape == (3, 2)
-    assert torch.allclose(kernel, expected, rtol=0.0, atol=1e-16)
+    assert torch.allclose(kernel, expected, rtol=0.0, atol=ROUNDING)
 
 
 def test_gaussian_kernel_batches_and_has_a_unit_diagonal() -> None:
@@ -27,7 +31,7 @@ def test_gaussian_kernel_batches_and_has_a_unit_diagonal() -> None:
     kernel = gaussian_kernel(x, x, 1.0)
 
     assert kernel.shape == (4, 6, 6)
-    assert torch.equal(kernel, kernel.mT)
+    assert torch.allclose(kernel, kernel.mT, rtol=0.0, atol=ROUNDING)
     assert torch.equal(
         torch.diagonal(kernel, dim1=-2, dim2=-1), torch.ones(4, 6, dtype=F64)
     )
@@ -41,7 +45,7 @@ def test_target_is_the_difference_of_two_kernel_sections(bandwidth: float) -> No
     sections = gaussian_kernel(x, centres, bandwidth)
 
     assert torch.allclose(
-        target(x, bandwidth), sections[:, 0] - sections[:, 1], atol=1e-16
+        target(x, bandwidth), sections[:, 0] - sections[:, 1], rtol=0.0, atol=ROUNDING
     )
 
 
@@ -50,7 +54,7 @@ def test_target_is_odd_and_positive_on_the_right() -> None:
 
     values = target(x, 1.0)
 
-    assert torch.allclose(values, -values.flip(0), atol=1e-16)
+    assert torch.allclose(target(-x, 1.0), -values, rtol=0.0, atol=ROUNDING)
     assert (values[x > 0] > 0).all()
 
 
@@ -71,7 +75,7 @@ def test_training_sets_resample_the_population_with_noise() -> None:
 
     assert x.shape == y.shape == (3, 7)
     assert torch.isin(x, inputs).all()
-    assert torch.equal(y, target(x, 1.0))
+    assert torch.allclose(y, target(x, 1.0), rtol=0.0, atol=ROUNDING)
 
 
 def test_a_trial_does_not_depend_on_the_other_trials() -> None:
@@ -81,7 +85,7 @@ def test_a_trial_does_not_depend_on_the_other_trials() -> None:
     alone = training_sets(inputs, [4], 9, 0.3, 1.0)
 
     assert torch.equal(batch[0][1], alone[0][0])
-    assert torch.equal(batch[1][1], alone[1][0])
+    assert torch.allclose(batch[1][1], alone[1][0], rtol=0.0, atol=ROUNDING)
 
 
 def test_noise_has_the_requested_scale() -> None:
