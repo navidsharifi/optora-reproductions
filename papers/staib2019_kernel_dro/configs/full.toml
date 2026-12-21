@@ -1,0 +1,34 @@
+# Section 6 of Staib and Jegelka (2019), with the settings of the authors'
+# notebooks that drew Figure 1 (the text states n = 10^3 and 10^2 instead).
+population_seed = 1
+population_size = 10000          # "Sample 10^4 points from a standard Gaussian"
+bandwidth = 1.0                  # sigma = 1
+easy_num_samples = 100           # notebook "low noise": n = 100
+easy_noise_std = 0.1             # Var(eps) = 1e-2
+easy_trials = 100                # 10^2 resampling trials
+hard_num_samples = 20            # notebook "high noise": n = 20
+hard_noise_std = 1.0             # Var(eps) = 1
+hard_trials = 1000               # 10^3 resampling trials
+# Grids are (first exponent, last exponent, points). norm and code follow
+# the notebooks; product is our wider grid, since the paper gives none.
+easy_norm_grid = [-2.0, 1.0, 13]
+easy_product_grid = [-4.0, 4.0, 33]
+easy_code_grid = [0.0, 3.0, 13]
+hard_norm_grid = [-2.0, 2.0, 25]
+hard_product_grid = [-4.0, 4.0, 33]
+hard_code_grid = [-1.0, 3.0, 25]
+# Fits use the eigenvectors of K above cutoff * largest eigenvalue, since K
+# is numerically singular; product is refitted at check_cutoff.
+cutoff = 1e-8
+check_cutoff = 1e-10
+newton_iterations = 40
+trial_batch = 25
+# Claims c3 and c4 (Section 5).
+mmd_seeds = [0, 1, 2, 3, 4]
+lemma51_num_samples = 10
+lemma52_num_samples = 100
+loss_lambda = 1.0
+radius_fractions = [0.1, 0.5, 0.9]
+lemma52_coefficients = [1.0, 0.0, 0.5, 1.0]   # (a, b) pairs
+dtype = "float64"
+device = "cpu"

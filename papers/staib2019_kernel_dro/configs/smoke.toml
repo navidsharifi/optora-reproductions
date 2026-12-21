@@ -1,0 +1,30 @@
+# A run of a few seconds on CPU, used by the smoke test in CI.
+population_seed = 1
+population_size = 500
+bandwidth = 1.0
+easy_num_samples = 12
+easy_noise_std = 0.1
+easy_trials = 3
+hard_num_samples = 8
+hard_noise_std = 1.0
+hard_trials = 3
+easy_norm_grid = [-2.0, 1.0, 3]
+easy_product_grid = [-2.0, 2.0, 3]
+easy_code_grid = [0.0, 3.0, 3]
+hard_norm_grid = [-2.0, 2.0, 3]
+hard_product_grid = [-2.0, 2.0, 3]
+hard_code_grid = [-1.0, 3.0, 3]
+# Fits use the eigenvectors of K above cutoff * largest eigenvalue, since K
+# is numerically singular; product is refitted at check_cutoff.
+cutoff = 1e-8
+check_cutoff = 1e-10
+newton_iterations = 10
+trial_batch = 2
+mmd_seeds = [0, 1]
+lemma51_num_samples = 5
+lemma52_num_samples = 8
+loss_lambda = 1.0
+radius_fractions = [0.5]
+lemma52_coefficients = [1.0, 0.0]
+dtype = "float64"
+device = "cpu"
