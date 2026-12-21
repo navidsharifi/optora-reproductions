@@ -66,7 +66,11 @@ dev = [
   "mypy>=1.10",
   # Test-only: validates the generated notebooks against the official
   # Jupyter schema in tests/tools/test_notebooks.py.
-  "nbformat>=5.7"
+  "nbformat>=5.7",
+  # Test-only: parses CITATION.cff in tests/test_citation.py, with the
+  # stubs that mypy strict needs for it.
+  "pyyaml>=6",
+  "types-PyYAML>=6"
 ]
 
 # Only the shared helpers are a package. Papers, tools and tests run from
