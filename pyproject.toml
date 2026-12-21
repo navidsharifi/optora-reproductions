@@ -15,10 +15,9 @@ authors = [
 ]
 # The released Optora wheel, pinned exactly so every recorded result names
 # the library version it was measured with. Records from older pins stay
-# valid and show their own version in the results table. Re-running every
-# reproduction on one version is plan step 5c.
+# valid and show their own version in the results table.
 dependencies = [
-  "optora==0.5.0",
+  "optora==0.5.1",
   "torch>=2.2",
   # PyTorch wheels from the CUDA index do not pull NumPy, and torch warns
   # on import without it.
@@ -104,5 +103,10 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 [tool.mypy]
 python_version = "3.11"
 files = ["optora_reproductions", "papers", "prototypes", "tools", "tests", "conftest.py"]
-ignore_missing_imports = true
 strict = true
+
+# Optora ships a py.typed marker since 0.5.1, so it is checked in full. Only
+# the third-party packages below come without type information.
+[[tool.mypy.overrides]]
+module = ["pyarrow", "pyarrow.*", "scipy", "scipy.*", "torchvision", "torchvision.*"]
+ignore_missing_imports = true

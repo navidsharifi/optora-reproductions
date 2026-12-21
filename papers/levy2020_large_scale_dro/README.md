@@ -91,7 +91,10 @@ those records and from the curve record
 ## Findings
 
 Full run on 2026-11-18 with Optora 0.4.0, float32, on the RTX 3050. The
-58 runs took 3 hours 17 minutes. The complete table is in
+58 runs took 3 hours 17 minutes. A rerun on 2026-12-15 with Optora 0.5.1
+took 2 hours 32 minutes and gives the same claim values, training curves
+and per-group test losses bit for bit, and only the wall-clock times
+differ. The complete table is in
 `runs/levy2020_large_scale_dro/full_table.md` and the training curves are
 in `full_curves.json` next to it.
 

@@ -69,14 +69,16 @@ those records and from the curve record
 
 ## Findings
 
-Full run on 2026-11-15 with Optora 0.2.0, float64, on the laptop CPU with
-nothing else heavy running. It took about three minutes. The complete table
-is in `runs/ho2018_fast_bellman_updates/full_table.md`.
+First full run on 2026-11-15 with Optora 0.2.0, float64, on the laptop
+CPU with nothing else heavy running. The values below come from a rerun on
+2026-12-21 with Optora 0.5.1, again with no other job of this project
+running, which took 12 minutes. The complete table is in
+`runs/ho2018_fast_bellman_updates/full_table.md`.
 
 | Claim | Paper | This run (mean over 5 runs, sample std) | Within tolerance |
 | --- | --- | --- | --- |
 | c1 | 0 | 1.8e-13 (std 0) | yes |
-| c2 | 3.0 | 1.83 (std 0.009) | no |
+| c2 | 3.0 | 1.85 (std 0.019) | no |
 
 Claim c1 reproduces. Over every size, budget and run, Optora's $q(\xi)$
 matches the HiGHS linear program to $6.7\cdot10^{-16}$ in the random domain
@@ -84,15 +86,19 @@ and $1.8\cdot10^{-13}$ in the inventory domain. The inventory error grows
 with $S$ only because the values $z$ grow with $S$ (to a few hundred), so it
 stays within a few units in the last place.
 
-Claim c2 does not reproduce. One $q(\xi)$ at $S = 400$ takes 7.4 ms with
-HiGHS and 0.109 ms with Optora, a speedup of about 68 rather than about
-1,000.
+Claim c2 does not reproduce. One $q(\xi)$ at $S = 400$ takes 10.3 ms with
+HiGHS and 0.144 ms with Optora, a speedup of about 72 rather than about
+1,000. Both times are 1.3 to 1.4 times longer than in the first run (7.4 ms
+and 0.109 ms), HiGHS included, which does not depend on Optora, so the
+change comes from the state of the machine and not from the library. The
+ratio that c2 measures moves from 1.83 to 1.85, and every error of c1 is
+the same in both runs.
 
 | $S$ | HiGHS ms | Optora ms | Speedup |
 | --- | --- | --- | --- |
-| 50 | 2.20 | 0.092 | 24 |
-| 200 | 4.00 | 0.101 | 40 |
-| 400 | 7.42 | 0.109 | 68 |
+| 50 | 3.17 | 0.119 | 27 |
+| 200 | 5.46 | 0.146 | 37 |
+| 400 | 10.31 | 0.144 | 72 |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="figures/bellman_update-dark.svg">
@@ -110,10 +116,11 @@ implementation against Gurobi, so its ratio measures a different pair of
 programs, and the gap here is about per-call overhead rather than the
 algorithm.
 
-A post hoc measurement, made after the run and not part of any claim,
-shows what batching does. Evaluating 400 instances at all nine budgets in
-one call costs 22.7 ms on the same CPU, about 6 $\mu$s per $q(\xi)$, which
-is roughly 1,200 times faster than one HiGHS solve at $S = 400$. This is
+A post hoc measurement, made after the first run and not part of any
+claim, shows what batching does. Evaluating 400 instances at all nine
+budgets in one call costs 22.7 ms on the same CPU, about 6 $\mu$s per
+$q(\xi)$, which is roughly 1,200 times faster than one HiGHS solve at
+$S = 400$ in that run. This is
 how a robust value iteration would call Optora, with every state-action
 pair in one batch, but the pre-registered claim times a single call and
 stays outside its tolerance.

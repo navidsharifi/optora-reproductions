@@ -101,8 +101,9 @@ those records and from the curve record
 
 ## Findings
 
-Full run on 2026-11-15 with Optora 0.2.0, float64, on the RTX 3050. It took
-3.8 hours of GPU time. The complete table is in
+Full run on 2026-12-15 with Optora 0.5.1, float64, on the RTX 3050. It took
+57 minutes of GPU time. The first full run, on 2026-11-15 with Optora 0.2.0,
+took 3.8 hours and gave the same claim values. The complete table is in
 `runs/duchi2019_variance_regularization/full_table.md`, and every risk below
 is a mean over the 1,200 replications of a cell.
 
@@ -155,9 +156,13 @@ every cell with $B \ge 0.1$.
 
 Optora. The chi-square worst case matched the conic reference and finite
 differences throughout, and no run failed. The cost was the solve itself.
-The $n = 100$ cells took about 600 seconds for 1,200 replications, most of
-it in 5,000 subgradient steps on a $400 \times 100$ batch, where the
-float64 tilt bisection of Optora 0.2.0 is bound by kernel launches. This
-became Optora issue #108, fixed upstream by an exact sort-based chi-square
-solve after this run. A rerun on a release that includes the fix is the
-natural check of that change.
+On Optora 0.2.0 the $n = 100$ cells took about 600 seconds for 1,200
+replications, most of it in 5,000 subgradient steps on a $400 \times 100$
+batch, where the float64 tilt bisection is bound by kernel launches. This
+became Optora issue #108, fixed in Optora 0.3.0 by an exact sort-based
+chi-square solve, released together with a device-aware step for the
+k-ary tilt search (#109). The rerun on Optora 0.5.1 checks that change.
+An $n = 100$ cell now takes 150 to 240 seconds, each sample size is three
+to five times faster, and the whole table takes 3,406 seconds instead of
+13,777.
+The claim values do not change, and c3 moves by $1.5\cdot10^{-7}$.

@@ -64,7 +64,7 @@ the tolerance of c6 is half an order of magnitude.
 
 | Item | Value |
 | --- | --- |
-| Optora components | `optora.dro.transport_map` for the inner maximization and `optora.dro.squared_distance` for the transport cost, both added in Optora 0.5.0 ([optora#122](https://github.com/navidsharifi/optora/issues/122)). The full run below used the prototype they came from, `prototypes.continuous_wasserstein.transport_map`, with Optora 0.4.0 |
+| Optora components | `optora.dro.transport_map` for the inner maximization and `optora.dro.squared_distance` for the transport cost, both added in Optora 0.5.0 ([optora#122](https://github.com/navidsharifi/optora/issues/122)). The first full run used the prototype they came from, `prototypes.continuous_wasserstein.transport_map`, with Optora 0.4.0, and the rerun below uses the released functions with Optora 0.5.1 |
 | MNIST | The `mnist.npz` that the authors' `keras.datasets.mnist.load_data` reads, checked against the SHA-256 digest Keras pins for it. 60,000 training and 10,000 test images with pixels in $[0, 1]$, for which $C_2 = \mathbb E\lVert X \rVert_2 = 9.21$ and $C_\infty = 1.00$ as in footnote 3 |
 | Synthetic data | $X \sim \mathcal N(0, I_2)$ with norms in $(\sqrt 2 / 1.3, 1.3\sqrt 2)$ rejected and the label $\mathrm{sign}(\lVert X \rVert_2 - \sqrt 2)$ (Section 4.1), 10,000 training and 10,000 test points |
 | MNIST model | The authors' `cnn_model(activation="elu")`, convolutions with 64, 128 and 128 filters of size 8, 6 and 5, ELU, a linear output, 710,218 parameters, Glorot-uniform initialization as in Keras |
@@ -139,8 +139,10 @@ those records and from the curve record
 ## Findings
 
 Full run on 2026-11-20 and 2026-11-21 on the RTX 3050, with the settings
-above and Optora 0.4.0 installed. The five seeds took 5.5 hours. The
-per-seed table is in `runs/sinha2018_certifiable_robustness/full_table.md`
+above and Optora 0.4.0 installed. The five seeds took 5.5 hours. A rerun
+on 2026-12-16 with Optora 0.5.1 and the released `transport_map` took 5.8
+hours and gives the same per-seed table bit for bit, apart from the epoch
+times. The per-seed table is in `runs/sinha2018_certifiable_robustness/full_table.md`
 and the complete curves of every seed are in `full/seed_<s>.json` next to
 it.
 
@@ -229,7 +231,7 @@ between seeds by up to 65%, 24.0 s to 39.6 s for WRM, although every seed
 does the same work. The GPU stayed near its power limit of 45 W at about
 70 degrees Celsius.
 
-Optora. The experiment uses no Optora component, because Optora 0.4.0 has
+Optora. The first run used no Optora component, because Optora 0.4.0 had
 no continuous Wasserstein adversary. The prototype
 `prototypes.continuous_wasserstein.transport_map` worked unchanged in
 every run. What the paper needed from it is a batched inner ascent on
@@ -245,6 +247,6 @@ proposed to Optora in
 as `optora.dro.transport_map` and `optora.dro.squared_distance`, which
 ship with Optora 0.5.0. Optora tests them against a transcription of the
 authors' `wrm` loop and against `GradientDescent`, and the code here now
-imports them, with its tests unchanged apart from the import. The recorded
-results still come from the prototype, and the rerun with the released
-version is part of the close-out of the project.
+imports them, with its tests unchanged apart from the import. The rerun
+with Optora 0.5.1 confirms the move. Claims c2 to c6 are bit-identical to
+the prototype run, and c1 moves by $3.6\cdot10^{-8}$.
