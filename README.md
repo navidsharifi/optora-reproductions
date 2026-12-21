@@ -48,6 +48,10 @@ library are reported on the Optora issue tracker.
 | [sinha2018_certifiable_robustness](papers/sinha2018_certifiable_robustness/README.md) | c4 | ERM minus WRM test error, l2 PGM attack at the training radius | 0.085 | 0.0915 (0.01378) | 5 | 0.05 | yes | NVIDIA GeForce RTX 3050 6GB Laptop GPU | 0.5.1 |
 | [sinha2018_certifiable_robustness](papers/sinha2018_certifiable_robustness/README.md) | c5 | min over FGM, IFGM and PGM minus WRM test error, linf PGM attack | 0.105 | 0.09406 (0.014) | 5 | 0.07 | yes | NVIDIA GeForce RTX 3050 6GB Laptop GPU | 0.5.1 |
 | [sinha2018_certifiable_robustness](papers/sinha2018_certifiable_robustness/README.md) | c6 | log10 of rho_hat_test(ERM) / rho_hat_test(WRM) at the training gamma | 2.44 | 2.627 (0.07267) | 5 | 0.5 | yes | NVIDIA GeForce RTX 3050 6GB Laptop GPU | 0.5.1 |
+| [staib2019_kernel_dro](papers/staib2019_kernel_dro/README.md) | c1 | best mean population RMSE with \|\|f\|\|^2 minus with \|\|f^2\|\|^2 | 0.00368 | -0.002597 (0.002396) | 100 | 0.00184 | no | Intel64 Family 6 Model 154 Stepping 3, GenuineIntel | 0.5.1 |
+| [staib2019_kernel_dro](papers/staib2019_kernel_dro/README.md) | c2 | best mean population RMSE with \|\|f\|\|^2 minus with \|\|f^2\|\|^2 | 0.01592 | 0.01994 (0.03262) | 1000 | 0.007958 | yes | Intel64 Family 6 Model 154 Stepping 3, GenuineIntel | 0.5.1 |
+| [staib2019_kernel_dro](papers/staib2019_kernel_dro/README.md) | c3 | max error of the MMD worst case vs the closed form, per loss spread | 0 | 3.271e-05 (7.252e-05) | 5 | 1e-08 | no | Intel64 Family 6 Model 154 Stepping 3, GenuineIntel | 0.5.1 |
+| [staib2019_kernel_dro](papers/staib2019_kernel_dro/README.md) | c4 | max error of the MMD worst case vs mean + eps sqrt(n Var / a) | 0 | 3.685e-12 (2.865e-12) | 5 | 1e-08 | yes | Intel64 Family 6 Model 154 Stepping 3, GenuineIntel | 0.5.1 |
 <!-- results-table:end -->
 
 The table is generated from `results/` by `python -m tools.results_table`

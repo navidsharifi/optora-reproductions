@@ -1,0 +1,32 @@
+{
+  "paper_id": "staib2019_kernel_dro",
+  "claim": {
+    "claim_id": "c3",
+    "location": "Lemma 5.1, Eq. (25)",
+    "metric": "max error of the MMD worst case vs the closed form, per loss spread",
+    "paper_value": 0.0,
+    "tolerance": 1e-08
+  },
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "values": [
+    0.00016243420542683384,
+    9.199992129202516e-07,
+    3.206494144810072e-08,
+    2.945255590979192e-09,
+    1.6301913316029333e-07
+  ],
+  "environment": {
+    "python": "3.13.14",
+    "torch": "2.14.0+cu130",
+    "optora": "0.5.1",
+    "platform": "Windows-11",
+    "device": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel"
+  },
+  "date": "2026-12-21"
+}
