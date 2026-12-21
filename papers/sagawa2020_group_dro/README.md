@@ -113,8 +113,11 @@ those records and from the curve record
 ## Findings
 
 Full run from 2026-11-19 to 2026-11-20 with Optora 0.4.0, bfloat16 autocast,
-on the RTX 3050. The 14 training runs took 12 hours. The complete table is
-in `runs/sagawa2020_group_dro/full_table.md` and the group accuracies of
+on the RTX 3050. The 14 training runs took 12 hours. A rerun from
+2026-12-16 to 2026-12-17 with Optora 0.5.1, split over two sessions with
+`--resume`, took 12.1 hours and gives the same claim values, table and
+group accuracies bit for bit, apart from the epoch times. The complete
+table is in `runs/sagawa2020_group_dro/full_table.md` and the group accuracies of
 every evaluation are in `full_curves.json` next to it.
 
 | Claim | Paper | This run | Within tolerance |
@@ -207,4 +210,5 @@ the documentation did not say how to combine the online update with
 gradient accumulation over micro-batches (optora#120). The recipe used
 here, with a test of the accumulated gradient, is now in the Group DRO
 section of `docs/training.md` (optora#121). Nothing in the run points to a
-problem in the library.
+problem in the library, and the rerun with Optora 0.5.1 gives the same
+results.

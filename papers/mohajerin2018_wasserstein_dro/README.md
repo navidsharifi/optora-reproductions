@@ -87,8 +87,11 @@ those records and from the curve record
 ## Findings
 
 Full run on 2026-11-15 with Optora 0.3.0, float64, on the RTX 3050. It took
-2 hours 12 minutes, about half for each sample size. The complete table is
-in `runs/mohajerin2018_wasserstein_dro/full_table.md`.
+2 hours 12 minutes, about half for each sample size. A rerun on 2026-12-15
+with Optora 0.5.1 took 2 hours 17 minutes and gives the same claim values
+and the same table bit for bit. The curve record now stores full
+precision instead of the four digits of the first run. The complete table
+is in `runs/mohajerin2018_wasserstein_dro/full_table.md`.
 
 | Claim | Paper | This run (mean over 200 simulations, sample std) | Within tolerance |
 | --- | --- | --- | --- |

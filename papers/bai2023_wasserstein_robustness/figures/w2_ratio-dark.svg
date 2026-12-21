@@ -7,7 +7,7 @@
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
     <dc:format>image/svg+xml</dc:format>
-    <dc:source>sha256:ab57a423e9cdd8c2ba155e2b7734186412b7ed135ed08e3b95b6666759cc680c</dc:source>
+    <dc:source>sha256:83deaaf714e0eb947754155a896662f7db15c5a8cae2eb52398bedfc5ca75c8c</dc:source>
     <dc:creator>
      <cc:Agent>
       <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
@@ -790,11 +790,11 @@ z
     </g>
    </g>
    <g id="line2d_21">
-    <path d="M 53.910022 47.661536 
-L 116.871849 62.738661 
-L 179.833677 90.679916 
-L 242.795504 142.928934 
-L 305.757332 239.622676 
+    <path d="M 53.910022 47.66737 
+L 116.871849 62.726943 
+L 179.833677 90.697275 
+L 242.795504 142.946609 
+L 305.757332 239.614919 
 " clip-path="url(#pa12b641c6b)" style="fill: none; stroke: #3987e5; stroke-width: 2; stroke-linecap: round"/>
     <defs>
      <path id="m2d95cc9a45" d="M 0 3 
@@ -810,11 +810,11 @@ z
 " style="stroke: #1e2129; stroke-width: 1.5"/>
     </defs>
     <g clip-path="url(#pa12b641c6b)">
-     <use xlink:href="#m2d95cc9a45" x="53.910022" y="47.661536" style="fill: #3987e5; stroke: #1e2129; stroke-width: 1.5"/>
-     <use xlink:href="#m2d95cc9a45" x="116.871849" y="62.738661" style="fill: #3987e5; stroke: #1e2129; stroke-width: 1.5"/>
-     <use xlink:href="#m2d95cc9a45" x="179.833677" y="90.679916" style="fill: #3987e5; stroke: #1e2129; stroke-width: 1.5"/>
-     <use xlink:href="#m2d95cc9a45" x="242.795504" y="142.928934" style="fill: #3987e5; stroke: #1e2129; stroke-width: 1.5"/>
-     <use xlink:href="#m2d95cc9a45" x="305.757332" y="239.622676" style="fill: #3987e5; stroke: #1e2129; stroke-width: 1.5"/>
+     <use xlink:href="#m2d95cc9a45" x="53.910022" y="47.66737" style="fill: #3987e5; stroke: #1e2129; stroke-width: 1.5"/>
+     <use xlink:href="#m2d95cc9a45" x="116.871849" y="62.726943" style="fill: #3987e5; stroke: #1e2129; stroke-width: 1.5"/>
+     <use xlink:href="#m2d95cc9a45" x="179.833677" y="90.697275" style="fill: #3987e5; stroke: #1e2129; stroke-width: 1.5"/>
+     <use xlink:href="#m2d95cc9a45" x="242.795504" y="142.946609" style="fill: #3987e5; stroke: #1e2129; stroke-width: 1.5"/>
+     <use xlink:href="#m2d95cc9a45" x="305.757332" y="239.614919" style="fill: #3987e5; stroke: #1e2129; stroke-width: 1.5"/>
     </g>
    </g>
    <g id="line2d_22">
@@ -1652,14 +1652,14 @@ L 623.99952 30.815953
 L 422.521672 57.945005 
 L 485.483499 82.742251 
 L 548.445327 131.927178 
-L 611.407154 241.978912 
+L 611.407154 242.005859 
 " clip-path="url(#p5de8069df4)" style="fill: none; stroke: #3987e5; stroke-width: 2; stroke-linecap: round"/>
     <g clip-path="url(#p5de8069df4)">
      <use xlink:href="#m2d95cc9a45" x="359.559844" y="45.749602" style="fill: #3987e5; stroke: #1e2129; stroke-width: 1.5"/>
      <use xlink:href="#m2d95cc9a45" x="422.521672" y="57.945005" style="fill: #3987e5; stroke: #1e2129; stroke-width: 1.5"/>
      <use xlink:href="#m2d95cc9a45" x="485.483499" y="82.742251" style="fill: #3987e5; stroke: #1e2129; stroke-width: 1.5"/>
      <use xlink:href="#m2d95cc9a45" x="548.445327" y="131.927178" style="fill: #3987e5; stroke: #1e2129; stroke-width: 1.5"/>
-     <use xlink:href="#m2d95cc9a45" x="611.407154" y="241.978912" style="fill: #3987e5; stroke: #1e2129; stroke-width: 1.5"/>
+     <use xlink:href="#m2d95cc9a45" x="611.407154" y="242.005859" style="fill: #3987e5; stroke: #1e2129; stroke-width: 1.5"/>
     </g>
    </g>
    <g id="line2d_52">

@@ -24,9 +24,9 @@
   "environment": {
     "python": "3.13.14",
     "torch": "2.14.0+cu130",
-    "optora": "0.2.0",
+    "optora": "0.5.1",
     "platform": "Windows-11",
     "device": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel"
   },
-  "date": "2026-11-15"
+  "date": "2026-12-21"
 }

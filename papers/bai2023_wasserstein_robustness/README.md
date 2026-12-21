@@ -71,7 +71,7 @@ networks and the size of the gaps need not carry over to our nine.
 
 | Item | Value |
 | --- | --- |
-| Optora components | `optora.dro.steepest_ascent` for the direction of Eq. (11), `optora.dro.project_ball` for the projection under $(W_\infty, \ell_\infty)$ and $(W_2, \ell_2)$, and `transport_cost` and `wasserstein_distance` for the costs, all added in Optora 0.5.0 ([optora#130](https://github.com/navidsharifi/optora/issues/130)). Under $(W_\infty, \ell_2)$ and $(W_2, \ell_\infty)$ the attack keeps the authors' own `proj`. The full run below used the prototype these functions came from, `prototypes.continuous_wasserstein`, with Optora 0.4.0. The tests check the attack against a port of the authors' `adv_dir` and `proj` |
+| Optora components | `optora.dro.steepest_ascent` for the direction of Eq. (11), `optora.dro.project_ball` for the projection under $(W_\infty, \ell_\infty)$ and $(W_2, \ell_2)$, and `transport_cost` and `wasserstein_distance` for the costs, all added in Optora 0.5.0 ([optora#130](https://github.com/navidsharifi/optora/issues/130)). Under $(W_\infty, \ell_2)$ and $(W_2, \ell_\infty)$ the attack keeps the authors' own `proj`. The first full run used the prototype these functions came from, `prototypes.continuous_wasserstein`, with Optora 0.4.0, and the rerun below uses the released functions with Optora 0.5.1. The tests check the attack against a port of the authors' `adv_dir` and `proj` |
 | Data | The CIFAR-10 test set, 10,000 images, read through `torchvision.datasets.CIFAR10` (MD5 checked) and scaled to $[0, 1]$ as the authors' `ToTensor` does, without normalization |
 | Networks | For $\ell_\infty$ (Tables 4, 7, 8) Addepalli2021Towards_RN18, Addepalli2022Efficient_RN18, Andriushchenko2020Understanding, Gowal2021Improving_R18_ddpm_100m, Rade2021Helper_R18_ddpm, Rade2021Helper_R18_extra, Rebuffi2021Fixing_R18_ddpm, Sehwag2021Proxy_R18, Wong2020Fast. For $\ell_2$ (Tables 3, 5, 6, reported without a claim) Rade2021Helper_R18_ddpm, Rebuffi2021Fixing_R18_cutmix_ddpm, Sehwag2021Proxy_R18. All from the RobustBench model zoo at commit 78fcc9e, 11.2 to 12.6 M parameters, in eval mode |
 | Budgets | $\delta = \mathrm{dt}/510$ for $\ell_\infty$ and $\mathrm{dt}/32$ for $\ell_2$, as in the authors' `main.py` |
@@ -160,20 +160,32 @@ those records and from the curve record
 
 Full run on 2026-11-30 and 2026-12-01 on the RTX 3050, with the settings
 above and Optora 0.4.0 installed. The twelve networks took about 16
-hours. Every statistic of every network, with its 95% interval and the
-paper value, is in `runs/bai2023_wasserstein_robustness/full_table.md`.
+hours. A rerun with Optora 0.5.1, split over three sessions from
+2026-12-17 to 2026-12-21 with `--resume`, took 15.9 hours and gives the
+values below. Every statistic of every network, with its 95% interval and
+the paper value, is in `runs/bai2023_wasserstein_robustness/full_table.md`.
 
 | Claim | Paper | This run (95% interval) | Within tolerance |
 | --- | --- | --- | --- |
-| c1 | 9.20 | 9.02 [8.68, 9.36] | yes |
-| c2 | 42.77 | 43.38 [42.53, 44.24] | yes |
+| c1 | 9.20 | 9.02 [8.69, 9.37] | yes |
+| c2 | 42.77 | 43.38 [42.54, 44.23] | yes |
 | c3 | 1 | 1 [1, 1] | yes |
 | c4 | 1 | 1 [1, 1] | yes |
 | c5a | 0.0263 | 0.0265 [0.0251, 0.0281] | yes |
 | c5b | 0.0400 | 0.0399 [0.0351, 0.0449] | yes |
-| c6 | 1.70 | 1.55 | yes |
+| c6 | 1.70 | 1.52 | yes |
 
-All seven records reproduce. Since the test images and the networks are
+All seven records reproduce, in both runs. Between the two runs every
+clean accuracy and every $W_\infty$ attack on the nine $\ell_\infty$
+networks is identical, and the bounds move by at most 0.0002. The $W_2$
+attacks with the ReDLR and CE losses move by at most 5 of the 10,000
+images, since the run does not fix the cuDNN algorithms. With the DLR
+loss at 8/255 they move by up to 83 images (Addepalli2022Efficient_RN18,
+81.13% to 80.30%), because the DLR accuracy of that attack is still
+falling at the last of the 50 steps. No claim uses that attack alone, and
+c1 and c2 move by less than 0.004 points.
+
+Since the test images and the networks are
 the paper's own, most numbers can also be checked one at a time. Every
 clean accuracy agrees with Tables 3 and 4 to within one image. The
 pointwise accuracies under $(W_\infty, \ell_\infty)$ and
@@ -192,11 +204,11 @@ lies below the diagonal at both budgets, so the $W_2$ adversary always
 finds accuracy that the pointwise one cannot remove. At 4/255 the mean
 gap is 9.02 points against 9.20 (c1). If the pointwise reference is read
 as the lower of the CE and DLR accuracies instead of their per-image
-combination, the gap becomes 9.41, so the combination that the paper
+combination, the gap becomes 9.42, so the combination that the paper
 leaves unstated moves c1 by 0.39 points.
 
 The $W_2$ accuracies agree with Table 4 to 0.03 points on average at
-2/255 and to 0.18 at 4/255, but at 8/255 ours are 0.61 points higher on
+2/255 and to 0.17 at 4/255, but at 8/255 ours are 0.61 points higher on
 average (c2) and up to 1.12 points for Rade2021Helper_R18_extra, outside
 our interval for two networks. We found no algorithmic difference. The
 attack agrees step by step with a port of the authors' `Attacker`, and a
@@ -211,9 +223,9 @@ without the authors' hardware we cannot test this.
 </picture>
 
 ReDLR gives the strongest attack and DLR the weakest (c3), with mean
-accuracies of 43.38%, 60.19% and 80.20% for ReDLR, CE and DLR against
+accuracies of 43.38%, 60.18% and 80.12% for ReDLR, CE and DLR against
 45.46%, 61.32% and 79.00% over the 60 networks of Table 1. The gap
-between CE and ReDLR is 16.81 points against 15.86.
+between CE and ReDLR is 16.80 points against 15.86.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="figures/bounds-dark.svg">
@@ -247,11 +259,20 @@ claim depends on these tables.
 
 The bounds took 9.4 to 9.6 s for the ResNet-18 and PreActResNet-18
 networks and 15.0 s for the four DM-PreActResNet-18 networks, and a PGD-50
-attack took 327 to 547 s, a speedup between 34.8 and 36.5 (c6, $10^{1.55}$
-on average). As stated before the run, our PGD-50 records each iterate in
+attack took 326 to 545 s, a speedup between 34.7 and 36.2. Two networks
+are the exception. Gowal2021Improving_R18_ddpm_100m and
+Sehwag2021Proxy_R18 were the first networks of the second and third
+session, and their median bound times are 20.1 s and 12.2 s, with
+speedups of 27.2 and 27.4. All five timed repeats of Gowal2021 and the
+last three of Sehwag2021 are slow, and so is the first PGD-50 attack of
+Gowal2021 (585 s against 545 s), so the machine itself was slower for the
+first minutes of these sessions. This lowers c6 to $10^{1.52}$ on
+average. Over the other seven networks the mean is 1.549, against 1.550
+for the same seven networks in the first run, which gave 1.55 over all
+nine. As stated before the run, our PGD-50 records each iterate in
 the pass that differentiates it and is about a quarter cheaper than the
 authors' loop. With a separate evaluation pass the ratio would rise by
-about $\log_{10}(4/3) = 0.12$ to 1.68, against the paper's "ca. 50 times".
+about $\log_{10}(4/3) = 0.12$ to 1.65, against the paper's "ca. 50 times".
 
 The two attacks of Wong2020Fast that ran twice changed by at most one
 image (0.01 points), so the nondeterministic cuDNN kernels move no claim.
@@ -259,8 +280,8 @@ A W-PGD step took 6.6 s and 10.9 s for the two network classes, below
 the 8 s and 13 s of the pilot, and the run took about 16 hours against
 the 18 estimated.
 
-Optora. The full run used no Optora component, because Optora 0.4.0 has
-no constrained Wasserstein adversary over a continuous input space. The
+Optora. The first full run used no Optora component, because Optora 0.4.0
+had no constrained Wasserstein adversary over a continuous input space. The
 prototype `prototypes.continuous_wasserstein` ran unchanged in all 128
 W-PGD attacks and 48 bound computations. The paper needs three batched
 operations that keep every value on the device, the steepest ascent
@@ -283,4 +304,6 @@ back to back. The accuracy at the best step moved by at most two of the
 10,000 images, which is as much as the same code moves between two runs
 on this GPU, since the run does not fix the cuDNN algorithms. Every claim
 rests on accuracies and bounds, so the recorded results stand. The rerun
-with the released version is part of the close-out of the project.
+with Optora 0.5.1 confirms the move, with every claim in tolerance and
+every difference to the prototype run within the run-to-run variation
+described above.

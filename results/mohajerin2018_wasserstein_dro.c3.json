@@ -414,9 +414,9 @@
   "environment": {
     "python": "3.13.14",
     "torch": "2.14.0+cu130",
-    "optora": "0.3.0",
+    "optora": "0.5.1",
     "platform": "Windows-11",
     "device": "NVIDIA GeForce RTX 3050 6GB Laptop GPU"
   },
-  "date": "2026-11-15"
+  "date": "2026-12-16"
 }
