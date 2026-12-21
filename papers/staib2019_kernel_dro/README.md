@@ -217,4 +217,9 @@ inputs when $\kappa(K)$ is large applies.
 Optora. The solver did not fail on any instance. The run found one gap in
 the documentation, that the float64 accuracy of `MMDAmbiguitySet` also
 degrades with $\kappa(K)$, at about $\kappa(K)\,\varepsilon_{64}$ times
-the loss spread, and the docstring states this only for float32.
+the loss spread, and the docstring of Optora 0.5.1 states this only for
+float32. It was reported as
+[optora#150](https://github.com/navidsharifi/optora/issues/150), and
+[optora#151](https://github.com/navidsharifi/optora/pull/151) added the
+float64 case to the docstring and to the numerics page of the
+documentation.
