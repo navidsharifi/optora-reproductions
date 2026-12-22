@@ -1,0 +1,32 @@
+# Section 5.1 and Figures 2, 5 and 6 of Hashimoto et al. (2018), with the
+# settings of the authors' toy_data.py and mean_estimate.py.
+# Repeated classification (Figure 5, claims c1 and c3).
+replicates = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]   # "quartiles over 10 replicates"
+rounds = 500
+initial_users = 1000.0          # lamb = [1000, 1000]
+new_users = 50.0                # b_add = 50 (the text says b_k = 1000)
+retention_scale = 0.85          # retention min(acc / 0.85, 0.99)
+retention_cap = 0.99
+held_out = 5000
+steps = 2000                    # ASGD steps per round
+erm_learning_rate = 0.01
+dro_learning_rate = 0.1
+alpha_min = 0.2                 # "the optimal dual solution to alpha_min = 0.2"
+fixed_eta = 0.95
+window = 50                     # running mean of 50 rounds
+report_round = 450              # last point of Figure 5
+# Static imbalance (Figure 6, claim c2).
+imbalance_seeds = [0, 1, 2, 3, 4]
+minority_fractions = [0.01, 0.05, 0.07, 0.1, 0.15, 0.2, 0.5]
+imbalance_samples = 10000
+imbalance_held_out = 1000
+imbalance_steps = 5000
+imbalance_learning_rate = 0.1
+# Median estimation (Figure 2, claim c4).
+median_seeds = [0, 1, 2, 3, 4]
+median_samples = 1000
+median_minority = 0.1
+median_alpha_min = 0.1          # caption of Figure 2 (the code uses 0.3)
+median_grid_points = 4001
+dtype = "float64"
+device = "cpu"
