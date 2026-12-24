@@ -1,0 +1,32 @@
+{
+  "paper_id": "hashimoto2018_fairness_without_demographics",
+  "claim": {
+    "claim_id": "c4",
+    "location": "Section 4.2 and Figure 2",
+    "metric": "DRO median estimate with a 10% minority (fair value 0)",
+    "paper_value": 0.0,
+    "tolerance": 0.25
+  },
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "values": [
+    -0.05400000000000005,
+    -0.09099999999999997,
+    -0.07499999999999996,
+    -0.03299999999999992,
+    -0.026000000000000023
+  ],
+  "environment": {
+    "python": "3.13.14",
+    "torch": "2.14.0+cu130",
+    "optora": "0.5.1",
+    "platform": "Windows-11",
+    "device": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel"
+  },
+  "date": "2026-12-24"
+}
