@@ -1,0 +1,42 @@
+{
+  "paper_id": "hashimoto2018_fairness_without_demographics",
+  "claim": {
+    "claim_id": "c3",
+    "location": "Section 5.1, Eq. (5)",
+    "metric": "optimal dual variable eta of Eq. (5) at alpha_min = 0.2, round 0",
+    "paper_value": 0.95,
+    "tolerance": 0.1
+  },
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "values": [
+    0.8362469713655611,
+    0.8497684911540548,
+    0.8372209196026412,
+    0.8115846917557574,
+    0.8339737338106836,
+    0.8182565811830746,
+    0.828352595775202,
+    0.8534418394968806,
+    0.8122488597499038,
+    0.8155158190729341
+  ],
+  "environment": {
+    "python": "3.13.14",
+    "torch": "2.14.0+cu130",
+    "optora": "0.5.1",
+    "platform": "Windows-11",
+    "device": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel"
+  },
+  "date": "2026-12-24"
+}

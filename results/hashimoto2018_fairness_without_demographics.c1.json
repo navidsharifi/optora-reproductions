@@ -1,0 +1,42 @@
+{
+  "paper_id": "hashimoto2018_fairness_without_demographics",
+  "claim": {
+    "claim_id": "c1",
+    "location": "Section 5.1 and Figure 5",
+    "metric": "minority accuracy at round 450, DRO minus ERM",
+    "paper_value": 0.135,
+    "tolerance": 0.0675
+  },
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "values": [
+    0.25152989480227694,
+    0.24206080212124592,
+    0.24081863449085084,
+    0.24795270064389185,
+    0.2429601257621562,
+    0.24800505983850007,
+    0.24911034399191412,
+    0.2469795266315271,
+    0.25212998449017887,
+    0.24721677121622687
+  ],
+  "environment": {
+    "python": "3.13.14",
+    "torch": "2.14.0+cu130",
+    "optora": "0.5.1",
+    "platform": "Windows-11",
+    "device": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel"
+  },
+  "date": "2026-12-24"
+}
