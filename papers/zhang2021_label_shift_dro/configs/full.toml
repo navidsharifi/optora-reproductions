@@ -1,0 +1,24 @@
+# Full run on CIFAR-100, Appendix C.3 and Figures 9 and 10 of Zhang et al.
+# (2021), on the GPU. The paper gives the methods and their parameters but
+# not the schedule, so the network trains with the usual CIFAR recipe.
+data = "cifar100"
+seeds = [0, 1, 2]
+methods = ["erm", "agnostic", "advshift", "optora"]
+radii = [0.01, 0.1, 0.3]                  # AdvShift 0.01, 0.1, 0.3 (Figure 9)
+agnostic_step_sizes = [0.001, 0.01, 0.1]  # Agnostic 0.001, 0.01, 0.1 (Figure 9)
+adversary_step_sizes = [0.1]              # eta_pi, chosen by configs/pilot.toml
+stabilisers = [0.001]                     # epsilon, chosen by configs/pilot.toml
+held_out = 0                              # validate on the test set, as the paper
+epochs = 200
+batch_size = 128
+learning_rate = 0.1                       # cosine schedule to zero
+momentum = 0.9                            # "SGD with momentum" (Section 4.1)
+weight_decay = 5e-4
+widths = [16, 32, 64, 128]                # underparameterised ResNet-18 (C.3)
+loss_clip = 2.0                           # "clip the label-wise loss at value 2"
+ema_decay = 0.999                         # beta of Appendix B
+eval_interval = 10
+tau_max = 5.0                             # x axis of Figures 9 and 10
+tau_points = 51
+precision = "bfloat16"
+device = "cuda"

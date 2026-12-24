@@ -1,0 +1,18 @@
+# A run of a few seconds on CPU, used by the smoke test in CI.
+data = "synthetic"
+seeds = [0]
+methods = ["erm", "agnostic", "advshift", "optora"]
+radii = [0.01, 0.1, 0.3]
+agnostic_step_sizes = [0.1]
+adversary_step_sizes = [0.1]
+stabilisers = [0.001]
+held_out = 0
+epochs = 1
+batch_size = 100
+widths = [2, 2, 2, 2]
+eval_interval = 1
+tau_points = 6
+synthetic_train = 2
+synthetic_test = 1
+precision = "float32"
+device = "cpu"

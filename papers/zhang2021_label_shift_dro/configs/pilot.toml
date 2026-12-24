@@ -1,0 +1,24 @@
+# Choice of the AdvShift step size eta_pi and stabiliser epsilon, which the
+# paper tunes but does not report (Appendix B, Section 3.5). One seed, the
+# radius of the claims, 50 training images of every class held out as the
+# validation split; the test set is not read. Run with pilot.py.
+data = "cifar100"
+seeds = [0]
+methods = ["advshift"]
+radii = [0.1]
+adversary_step_sizes = [0.01, 0.1, 1.0]
+stabilisers = [0.0, 0.001]
+held_out = 50
+epochs = 200
+batch_size = 128
+learning_rate = 0.1
+momentum = 0.9
+weight_decay = 5e-4
+widths = [16, 32, 64, 128]
+loss_clip = 2.0
+ema_decay = 0.999
+eval_interval = 10
+tau_max = 5.0
+tau_points = 51
+precision = "bfloat16"
+device = "cuda"
