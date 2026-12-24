@@ -10,6 +10,11 @@ Every finished training run is saved as JSON under
 call reuses the saved runs whose settings match, so an interrupted full run
 continues at the first missing run. The runs go seed by seed, so every
 finished seed holds every method.
+
+With `--max-runs N` a call trains at most `N` runs that are not saved
+yet and then stops, which splits the full run into sessions of a chosen
+length. The table, the curve record and the claim records are written
+only by the call that finds every run saved.
 """
 
 from __future__ import annotations
@@ -135,18 +140,25 @@ def load_data(config: Config) -> Dataset:
 
 
 def measure(
-    config: Config, cache_dir: Path | None = None, resume: bool = False
+    config: Config,
+    cache_dir: Path | None = None,
+    resume: bool = False,
+    max_runs: int | None = None,
 ) -> dict[Setting, Run]:
-    """Train every run and save it in `cache_dir`.
+    """Train every run, or at most `max_runs` new ones, and save it in `cache_dir`.
 
     Args:
         config: Settings of the run.
         cache_dir: Folder of the saved runs, or `None` to keep nothing.
         resume: Whether to reuse the runs already saved in `cache_dir` whose
             settings match instead of training them again.
+        max_runs: Largest number of runs to train in this call, or `None`
+            for no limit. Saved runs found later in the order are still
+            read.
 
     Returns:
-        Every run by its setting.
+        Every run by its setting, or only the runs saved so far when
+        `max_runs` stopped the training.
     """
     device = torch.device(config.device)
     if device.type == "cuda":
@@ -157,6 +169,7 @@ def measure(
     data = load_data(config)
     options = training(config)
     runs: dict[Setting, Run] = {}
+    trained = 0
     for setting in settings(config):
         path = None if cache_dir is None else cache_dir / setting.filename
         if resume and path is not None and path.exists():
@@ -164,7 +177,10 @@ def measure(
             if saved.setting == setting and saved.epochs[-1] == config.epochs:
                 runs[setting] = saved
                 continue
+        if max_runs is not None and trained >= max_runs:
+            continue
         run_ = train(setting, data, seed_everything(setting.seed), options, device)
+        trained += 1
         runs[setting] = run_
         if path is not None:
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -375,6 +391,29 @@ def run(config: Config, cache_dir: Path | None = None) -> list[ClaimResult]:
     return results(config, measure(config, cache_dir))
 
 
+def add_max_runs(parser: argparse.ArgumentParser) -> None:
+    """Add the `--max-runs` option that splits a run into sessions."""
+    parser.add_argument(
+        "--max-runs",
+        type=int,
+        default=None,
+        help="train at most this many unsaved runs, then stop",
+    )
+
+
+def complete(config: Config, runs: dict[Setting, Run], cache_dir: Path) -> bool:
+    """Return whether every run of `config` is saved, and say how far it is if not."""
+    total = len(settings(config))
+    if len(runs) == total:
+        return True
+    print(
+        f"{len(runs)} of {total} runs saved in {cache_dir}; run the same "
+        "command with --resume to continue",
+        flush=True,
+    )
+    return False
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     """Parse the command line, run, and write the records, table and curves.
 
@@ -388,10 +427,14 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument(
         "--resume", action="store_true", help="reuse the runs saved by an earlier call"
     )
+    add_max_runs(parser)
     args = parser.parse_args(argv)
     config = load_config(args.config, Config)
 
-    runs = measure(config, args.table_dir / args.config.stem, args.resume)
+    cache_dir = args.table_dir / args.config.stem
+    runs = measure(config, cache_dir, args.resume, args.max_runs)
+    if not complete(config, runs, cache_dir):
+        return
     summary = table(config, runs)
     args.table_dir.mkdir(parents=True, exist_ok=True)
     (args.table_dir / f"{args.config.stem}_table.md").write_text(

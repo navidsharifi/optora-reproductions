@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -14,6 +15,7 @@ from ..claims import CLAIMS
 from ..config import Config
 from ..data import NUM_CLASSES, Dataset
 from ..model import ADVSHIFT, AGNOSTIC, ERM, OPTORA, Run, Setting, Training
+from ..pilot import main as pilot_main
 from ..pilot import scores
 from ..pilot import table as pilot_table
 from ..run import (
@@ -214,3 +216,83 @@ def test_pilot_picks_the_lowest_held_out_error() -> None:
         }
     )
     assert lines[2].endswith("|  |") and lines[3].endswith("| yes |")
+
+
+CONFIGS = Path(__file__).resolve().parents[1] / "configs"
+
+
+def _fake_train(calls: list[Setting], epochs: int) -> Callable[..., Run]:
+    def fake_train(
+        setting: Setting,
+        data: Dataset,
+        generator: torch.Generator,
+        training: Training,
+        device: torch.device,
+    ) -> Run:
+        calls.append(setting)
+        return dataclasses.replace(_run(setting), epochs=(epochs,))
+
+    return fake_train
+
+
+def test_measure_stops_after_max_runs_and_resumes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    config = dataclasses.replace(CONFIG, seeds=(0,), methods=(ERM, OPTORA))
+    calls: list[Setting] = []
+    monkeypatch.setattr(run_module, "train", _fake_train(calls, config.epochs))
+
+    first = measure(config, tmp_path, resume=True, max_runs=3)
+    second = measure(config, tmp_path, resume=True, max_runs=3)
+
+    assert len(first) == 3 and len(second) == 4
+    assert calls == settings(config)
+
+
+def test_chunked_main_writes_the_records_only_once_every_run_is_saved(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    calls: list[Setting] = []
+    monkeypatch.setattr(run_module, "train", _fake_train(calls, 1))
+    arguments = [
+        "--config",
+        str(CONFIGS / "smoke.toml"),
+        "--output-dir",
+        str(tmp_path / "results"),
+        "--table-dir",
+        str(tmp_path / "runs"),
+        "--resume",
+        "--max-runs",
+        "5",
+    ]
+
+    run_module.main(arguments)
+    assert "5 of 8 runs saved" in capsys.readouterr().out
+    assert not (tmp_path / "results").exists()
+
+    run_module.main(arguments)
+    assert len(calls) == 8
+    assert len(list((tmp_path / "results").glob("*.json"))) == len(CLAIMS)
+
+
+def test_chunked_pilot_writes_its_table_only_once_every_run_is_saved(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[Setting] = []
+    monkeypatch.setattr(run_module, "train", _fake_train(calls, 1))
+    smoke = (CONFIGS / "smoke.toml").read_text(encoding="utf-8")
+    pilot = tmp_path / "pilot.toml"
+    pilot.write_text(
+        smoke.replace(
+            'methods = ["erm", "agnostic", "advshift", "optora"]',
+            'methods = ["advshift"]',
+        ).replace("held_out = 0", "held_out = 1"),
+        encoding="utf-8",
+    )
+    arguments = ["--config", str(pilot), "--table-dir", str(tmp_path), "--resume"]
+
+    pilot_main([*arguments, "--max-runs", "2"])
+    assert not (tmp_path / "pilot_table.md").exists()
+
+    pilot_main(arguments)
+    assert len(calls) == 3 and (tmp_path / "pilot_table.md").exists()

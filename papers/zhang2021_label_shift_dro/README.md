@@ -130,8 +130,20 @@ Differences from the paper:
 ```bash
 python -m papers.zhang2021_label_shift_dro.run --config papers/zhang2021_label_shift_dro/configs/smoke.toml
 python -m papers.zhang2021_label_shift_dro.pilot --config papers/zhang2021_label_shift_dro/configs/pilot.toml --resume
-python -m papers.zhang2021_label_shift_dro.run --config papers/zhang2021_label_shift_dro/configs/full.toml --resume
+python -m papers.zhang2021_label_shift_dro.run --config papers/zhang2021_label_shift_dro/configs/full.toml --resume --max-runs 5
 ```
+
+Every finished training run is saved under
+`runs/zhang2021_label_shift_dro/<config stem>/`, so a run that stops loses
+only the network in training. With `--max-runs N` a call trains at most
+`N` runs that are not saved yet and then stops, and the same command
+continues from there. The records, the table and the curve record are
+written by the call that finds every run saved. On the RTX 3050 one run of
+200 epochs takes about 29 minutes for ERM and AdvShift, 33 for Agnostic
+and 41 for the Optora arm, whose exact solve adds about 9 ms to each step.
+A seed is ten runs, about 5.6 hours, and the full run of three seeds about
+17 hours, so `--max-runs 5` gives sessions of about three hours. The pilot
+has six runs of about 26 minutes.
 
 ## Result
 

@@ -27,7 +27,7 @@ from optora_reproductions.config import load_config
 
 from .config import Config
 from .model import ADVSHIFT, Run, Setting
-from .run import RUNS_DIR, final_shifted, measure, taus
+from .run import RUNS_DIR, add_max_runs, complete, final_shifted, measure, taus
 
 
 def scores(config: Config, runs: dict[Setting, Run]) -> dict[Setting, float]:
@@ -106,10 +106,14 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument(
         "--resume", action="store_true", help="reuse the runs saved by an earlier call"
     )
+    add_max_runs(parser)
     args = parser.parse_args(argv)
     config = load_config(args.config, Config)
 
-    runs = measure(config, args.table_dir / args.config.stem, args.resume)
+    cache_dir = args.table_dir / args.config.stem
+    runs = measure(config, cache_dir, args.resume, args.max_runs)
+    if not complete(config, runs, cache_dir):
+        return
     summary = table(config, runs)
     args.table_dir.mkdir(parents=True, exist_ok=True)
     (args.table_dir / f"{args.config.stem}_table.md").write_text(
